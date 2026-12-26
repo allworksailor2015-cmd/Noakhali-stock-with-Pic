@@ -1,5 +1,5 @@
 // Offline cache: after the first visit the app works without internet.
-const CACHE='noakhali-search-v1';
+const CACHE='noakhali-search-v2';
 const CORE=['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png','./xlsx.full.min.js','./zxing.min.js','./vision_bundle.mjs','./vision_wasm_internal.js','./vision_wasm_internal.wasm','./model.txt','./catalog.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

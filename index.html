@@ -270,7 +270,7 @@ function b64(s){const bin=atob(s.trim());const a=new Uint8Array(bin.length);for(
 function tob64(i8){let s='';const u=new Uint8Array(i8.buffer,i8.byteOffset,i8.length);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 let VQ='';
 function setM(p,msg){const pr=$('mprog');pr.hidden=p==null;pr.firstElementChild.style.width=(p||0)+'%';if(msg!=null)$('mstat').textContent=msg}
-async function getBuf(path,w0,w1){const r=await fetch(U(path));if(!r.ok)throw new Error(path+' '+r.status);const len=+r.headers.get('content-length')||0;if(!len||!r.body)return r.arrayBuffer();const rd=r.body.getReader(),out=new Uint8Array(len);let got=0;for(;;){const {done,value}=await rd.read();if(done)break;out.set(value,got);got+=value.length;setM(w0+(w1-w0)*got/len)}return out.buffer}
+async function getBuf(path,w0,w1){const r=await fetch(U(path));if(!r.ok)throw new Error(path+' '+r.status);const len=+r.headers.get('content-length')||0;if(!len||!r.body)return r.arrayBuffer();const rd=r.body.getReader(),ch=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;setM(w0+(w1-w0)*Math.min(1,got/len))}const out=new Uint8Array(got);let o=0;for(const c of ch){out.set(c,o);o+=c.length}return out.buffer}
 function stat(){if(ready)setM(null,'Ready — '+bn(new Set([...CAT.items.map(x=>KEY(x[0],x[1])),...ADMN]).size)+' Noakhali products'+(CAT.asof?' (stock '+CAT.asof+')':'')+(LIBN?' + '+bn(LIBN)+' added by outlets':'')+'.')}
 $('rfb').onclick=()=>{$('rfb').disabled=true;$('rfb').textContent='⟳ Refreshing…';location.reload()};
 async function init(){
