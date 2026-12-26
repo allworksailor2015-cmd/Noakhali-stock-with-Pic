@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sailor Noakhali Product Search</title>
+<meta name="claude:search" content="Outlet staff take a photo of a Sailor product and the page finds the matching style and colour from a picture library of about 5,000 products, shows the product picture, category, and, when the outlet stock report is uploaded, the MRP, barcode, sizes and stock in the outlet. Also reads a barcode in the photo and searches by barcode or style.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f2742">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0b1220);--card:light-dark(#fff,#131c2b);--ink:light-dark(#0f1b2d,#e6ebf2);--mut:light-dark(#5b6b80,#9aa8ba);--line:light-dark(#dbe2ea,#26344a);--grn:light-dark(#0f2742,#4a7bbf);--gold:#c9a227;--red:#e0283c;--amb:#e88a00}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
+header{background:#0f2742;border-bottom:4px solid var(--gold);color:#fff;padding:14px 16px 16px;position:relative;overflow:hidden}
+header>div{max-width:760px;margin:auto;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px}
+header:after{content:none}
+.logo{flex:none;height:clamp(36px,9vw,52px);width:auto}
+h1{margin:0;font-size:clamp(22px,5.4vw,30px);line-height:1.1;font-weight:700}
+main{max-width:760px;margin:auto;padding:14px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:17px}h3{font-size:15px;margin:12px 0 4px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--grn);color:#fff;text-decoration:none}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{width:100%;min-height:64px;font-size:19px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row>*{flex:1 1 150px}
+.drop{display:flex;gap:12px;align-items:center;border:2px dashed var(--line);border-radius:12px;padding:12px;cursor:pointer;color:var(--mut)}
+.drop b{display:block;color:var(--ink)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid #2f80ed;outline-offset:2px}
+#upc.done{border:2px solid var(--grn);background:light-dark(#e9eff7,#16243a);padding:8px 12px}#upc.done h2{display:none}
+#ldbox{display:flex;align-items:center;justify-content:space-between;gap:10px}#ldbox .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.okt{font-weight:700;color:var(--grn);margin:0;font-size:17px}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}.hint:empty{display:none}
+.mrow{display:flex;align-items:center;gap:8px}.mrow .hint{flex:1}.rfb{margin-top:8px;border:1px solid #c9a227;background:#fff;color:#0f2742;border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;padding:5px 12px;cursor:pointer;white-space:nowrap}.rfb:hover{background:#fbf6e6}
+.err{color:var(--red);font-weight:600}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;width:0;background:var(--grn);transition:width .2s}
+.search{display:flex;gap:8px;margin-top:12px}
+.search input{flex:1;font:inherit;font-size:17px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--card);color:var(--ink)}
+#pv{display:flex;gap:12px;align-items:center;margin-top:12px}
+#pv img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}
+#pv p{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.it{background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column}
+.it:hover{border-color:var(--grn)}.it.top{border:2.5px solid var(--gold)}
+.it .im{aspect-ratio:150/168;background:light-dark(#eee,#222);display:block;width:100%;object-fit:cover}
+.it .tx{padding:6px 8px 8px;font-size:13px;line-height:1.35}
+.it .tx b{display:block;font-size:13.5px;overflow-wrap:anywhere}
+.cp{display:inline-flex;align-items:center;gap:4px;margin:3px 0 2px;padding:2px 9px;border:1px solid #c9a227;border-radius:999px;font:600 11.5px/1.5 inherit;color:#0f2742;background:#fff;cursor:pointer;white-space:nowrap;vertical-align:middle}.cp:hover{background:#fbf5e1}.cp.ok{background:#0f2742;color:#fff;border-color:#0f2742}dd .cp{margin-left:8px}.it .tx span.cp{display:inline-flex;width:auto;align-self:flex-start}
+.it .tx span{color:var(--mut);display:block}
+.m{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff;background:var(--grn);margin-bottom:3px}
+.m.lo{background:#7d8a94}
+#det{border-radius:16px;overflow:hidden}
+.dh{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.dh img{width:min(360px,100%);aspect-ratio:120/134;object-fit:contain;background:#f4f5f7;border-radius:12px;border:1px solid var(--line);flex:none;cursor:zoom-in}
+.zov{position:fixed;inset:0;z-index:99;background:rgba(15,39,66,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:12px}.zov img{max-width:100%;max-height:100%;width:min(96vw,calc(90vh*120/134));height:auto;object-fit:contain;border-radius:12px;background:#fff}.zov b{position:absolute;top:10px;right:16px;color:#fff;font-size:30px;line-height:1}
+.dh .dt{flex:1 1 200px}
+.mrp{font-size:28px;font-weight:700;margin:2px 0 6px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.sz{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.sz span{border:1.5px solid var(--line);border-radius:8px;padding:3px 10px;font-size:14px;font-weight:600}.sz span.on{border-color:var(--grn);background:light-dark(#e9eff7,#16243a)}.sz span.off{color:var(--mut);text-decoration:line-through;font-weight:400}
+.note{background:light-dark(#fff4d6,#3a2e12);border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 12px 24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button[hidden]{display:none}.tabs button{flex:1;font-size:14px;padding:0 6px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--grn);color:#fff;border-color:var(--grn)}
+.flt{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.flh{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}.flh small{font-weight:400;color:var(--mut)}
+.lnk{margin-left:auto;border:0;background:none;color:var(--grn);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}@media(min-width:640px){.fg{grid-template-columns:repeat(4,1fr)}}
+.ms{position:relative}.ms>label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.msb{width:100%;min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:6px 26px 6px 10px;cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msb::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--mut)}.ms.on .msb{border-color:var(--grn);background:light-dark(#e9eff7,#16243a)}
+.msp{position:absolute;z-index:30;left:0;top:100%;margin-top:4px;width:max(100%,260px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0003;padding:8px}
+.ms:nth-child(even) .msp{left:auto;right:0}
+.msp input[type=search]{width:100%;box-sizing:border-box;font:inherit;font-size:15px;min-height:38px;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);color:var(--ink)}
+.msl{max-height:260px;overflow:auto;margin-top:6px}.msl label{display:flex;gap:8px;align-items:center;padding:6px 4px;font-size:14px;border-radius:6px;cursor:pointer}.msl label:hover{background:light-dark(#eef2f7,#1b2738)}.msl label small{margin-left:auto;color:var(--mut)}
+.msl .all{font-weight:600;border-bottom:1px solid var(--line);border-radius:0}
+.msa{display:flex;gap:8px;margin-top:6px}.msa button{flex:1;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}.msa button.ok{background:var(--grn);color:#fff;border:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips:empty{display:none}.chip{display:inline-flex;align-items:center;gap:4px;background:light-dark(#e9eff7,#16243a);border:1px solid light-dark(#c6d4e6,#2c4466);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px}.chip button{border:0;background:none;color:var(--ink);font-size:15px;cursor:pointer;width:24px;height:24px;line-height:1}
+.ropt{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}@media(min-width:700px){.ropt{grid-template-columns:repeat(5,1fr)}}.ropt .ms>label{font-size:13px;margin:0}.ropt .msp input[type=checkbox]{width:auto;min-height:0;height:18px;padding:0;margin:0;flex:none}.ropt .msp input[type=search]{text-transform:none}.ropt .msl label{font-size:14px;color:var(--ink);justify-content:flex-start}.ropt .msl label.all{font-weight:600}.ropt .msb{min-height:42px}
+.ropt select,.ropt input{font:inherit;font-size:15px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box;text-transform:none}
+#rq{width:100%;box-sizing:border-box;font:inherit;font-size:15px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--card);color:var(--ink);margin-top:10px}
+.rbtn{display:flex;gap:8px;margin-top:10px}.rbtn .btn{flex:1;min-height:42px}
+.rkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.rkpi div{border:1px solid var(--line);border-radius:10px;padding:6px 8px}.rkpi small{display:block;font-size:11px;color:var(--mut)}.rkpi b{font-size:17px}
+.rtw{overflow-x:auto}.rt{width:100%;border-collapse:collapse;font-size:13px}.rt th{background:#0f2742;color:#fff;font-weight:600;padding:6px;text-align:left;position:sticky;top:0}.rt td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:middle}
+.rt .n{text-align:right;white-space:nowrap}#bhist{margin:10px 0 0}#bhist>summary{cursor:pointer;font-weight:600;color:var(--navy,#0f2742);padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);list-style:none}#bhist>summary::-webkit-details-marker{display:none}#bhist>summary::before{content:"▸ ";color:#c9a227}#bhist[open]>summary::before{content:"▾ "}#bhist .rtw{margin-top:8px}.bfx{width:100%;min-width:110px;box-sizing:border-box;font:inherit;font-size:12px;border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);color:inherit}.bopt{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}.bopt .fld{flex:1 1 150px}.bopt .fld>label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}.bopt select{width:100%;min-height:40px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--card);color:inherit}.bchk{display:flex;gap:14px;align-items:flex-end;padding-bottom:8px}.bchk label{display:flex!important;gap:6px;align-items:center;font-size:14px!important;color:inherit!important}#btb input{width:44px;text-align:center;font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:3px;background:var(--card);color:inherit}#btb .bp{white-space:nowrap;font-size:12.5px}#btb .bp small{display:block;color:var(--mut)}#bbtns{flex-wrap:wrap}#bbtns .btn{flex:1 1 auto;white-space:nowrap}#btb .x{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}.rt tr.pz td{background:light-dark(#eef3fa,#142034)}@media print{.rt tr.pz td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}.rt tr.gd td{background:light-dark(#e9eff7,#16243a);font-weight:700;color:var(--grn)}.rt tr.gc td{background:light-dark(#fbf6e6,#2a2410);font-weight:600}.rt tr.gd small,.rt tr.gc small{font-weight:400;color:var(--mut)}
+.rs{font-size:12px}.rs td:first-child{min-width:150px}.rs td{padding:5px 6px}@media(max-width:600px){.rg th:nth-child(2),.rg td:nth-child(2),.rg th:nth-child(5),.rg td:nth-child(5){display:none}.rs:not(.rg) th:nth-child(4),.rs:not(.rg) td:nth-child(4),.rs:not(.rg) th:nth-child(7),.rs:not(.rg) td:nth-child(7){display:none}}.rbar{margin:10px 0 4px;padding-top:6px;border-top:1px solid var(--line)}.rsd{margin:6px 0 12px}.rsd summary{font-weight:700;cursor:pointer;padding:6px 0}.rs th{position:static}.rdh{font-size:16px;margin:4px 0 8px}
+@media print{.rt tr.gd td,.rt tr.gc td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}.rt img{width:96px;height:107px;object-fit:contain;cursor:zoom-in;border-radius:6px;background:light-dark(#eef1f5,#1b2738);display:block}.rt td b{display:block}.rt tfoot td{font-weight:700;border-top:2px solid var(--grn)}
+@media print{#sropt{display:none!important}body *{visibility:hidden}#rpt,#rpt *{visibility:visible}#rpt{position:absolute;left:0;top:0;width:100%;border:0;margin:0;padding:0}.rtw{overflow:visible}.rt th{position:static;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rt tr{break-inside:avoid}}
+.fld{display:grid;gap:4px;margin-top:8px}.fld label{font-size:13px;color:var(--mut)}
+.fld input{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink);text-transform:uppercase}
+.f2{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"bc co" "st st" "ca ca";gap:0 10px}
+.f2 .fld:nth-child(1){grid-area:bc}.f2 .fld:nth-child(2){grid-area:st}.f2 .fld:nth-child(3){grid-area:co}.f2 .fld:nth-child(4){grid-area:ca}
+.f2 .fld input{font-size:15px;padding:6px 8px;min-width:0;text-overflow:ellipsis}
+@media(min-width:700px){.f2{grid-template-columns:.75fr 1.5fr .9fr 1.7fr;grid-template-areas:"bc st co ca"}.f2 .fld input{font-size:14px}}
+.ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ph div{position:relative;width:84px;height:84px}
+.ph img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ph button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.step{display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-weight:700}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#0f2742;font-weight:700;font-size:14px}
+.found{background:light-dark(#e9eff7,#16243a);border:1px solid light-dark(#c6d4e6,#2c4466);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}
+.src{display:inline-block;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;background:var(--amb);color:#fff;margin-left:4px}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.gal img{flex:none;width:150px;height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line);scroll-snap-align:start}
+.lib li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.lib{list-style:none;margin:0;padding:0}
+.lib img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}.lib span{flex:1}
+.lib button{border:1.5px solid var(--red);color:var(--red);background:none;border-radius:8px;min-height:34px;padding:0 10px;cursor:pointer;font:inherit;font-size:13px}
+.pstrip{margin:10px 0 4px}.pstrip .hint{margin:0 0 6px}.psl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.pth{flex:0 0 auto;width:84px;border:2px solid #e3e7ee;border-radius:10px;background:#fff;padding:3px;cursor:pointer;text-align:left;font:inherit}.pth.on{border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.25)}.pth img{width:100%;height:72px;object-fit:cover;border-radius:7px;display:block}.pth span{display:block;font-size:10.5px;line-height:1.25;margin-top:3px;color:#0f2742;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head><body>
+<header><div><h1>Noakhali Product Search</h1><img class="logo" alt="Sailor" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB4CAYAAADv7S7yAAAW7ElEQVR42u1daZQc1XX+bnXPCC1oBGIXyAiQQRKL2U5iFksKW8ROMCQ2YDDBBoM5HLyw2IBCEgsvGAcMxiSxAxgwBw4Bn4MdiCFIQFgMZhGEzQiMAIEAgUb7zFTVlx91H/Nc7qWqpme6W32/c/p0T0/Xe7fuu9+99y31HmBoWRDHlQDg+R33OOHV7XbdLPkOkula8iGSa0iuILkq42slyV4meIrkziSFpFhrGDoStwElAHh22t6fWbjtjHee33TTcTmJ+BSL4xaSm2s5RsIRQGAqaMVICDkOiBcffNzGo/rW3SpxPLq7p2cgZzFx6r1OlYgBLANwmoh8XkSWkgxEhNYiRsSOxHzMLIkIly965YYNIVtSsGLF6p7SMFYZqS1cKiI/I9lFUkQkttYwInYkHsDM8mwsCJ/dYdeLJsTR4R9FIQVSHqHq15AsAaBFwpFF2VTQSinpcSXB7eHCaXsdOHrdun9aGUcDZQm6BjhinCiJSETS7MIiYmdiLhAIbo9f3OfArbr6+m6KYjKGyIj7AoMRsXMjIWTWzJkBSYnf/+DmDWJu3oc4po6cGoyIhhHAfMwszV6wIHzuk7tdNj6MZq1kFAYQI6ER0TBScIMzC6ftefTYMD6vNwrDERycMRgRDcTcYDYWhC/vd8B2o/r6fz4Qx3EkFgmNiIYR7Rfejkvl+blzu8OlH9zaFccb9YMMMq6cMRgRDQ3pF6J0PBDhpjt/ND6M917FOBTrFxoRDSPdL0S48JO7nzgu5pm9sfULjYiGEcVtQGk2FoTPfHrmzt0D4XVr4yiKLRJ2PMwLj2y/MACAZw46aGz36+/fWo7jMWuASKxfaBHRVDBSJJwb3A6IAFH59XevHReGM9YgDsUm7Q0WEUeuTyi4NIQAL+605z+OWtd30gpG1i80GBFHErOxIHx+330nd7278qfltX1zVsdxH4CAYFgvkBIQqf87gxHRUA1zgeCIPffcYOyq6LRgSe+VmwVlLJcYE0qlURn7lOgWwfthuGk5HrB+pBHRUISElwLx0WuCKaWB/m2iKLpscRz1l3KMkMYAugEAsjLcuqsfS02vBkNbgeSTuv9MlGGPmgF9/5Jeaw7aIuJ6RghA5s+cWZo1hDLmL0j6maZNI6KhIAQgFhiJDLVh84gGgxHRYDAYEQ2Gdu8jejtAV5rfasnt+FTmivICgG0haO3QYC5k5kE5Z4WBRlGKSOQrr8rvSypc3IzNalVBgcoQqVKY5f5UZjZIhqGuJ/X13a7Ea3Y7lDD0xfVOdr9da3LB+11NDpRz3AS1oNj7fmMAGwEYp4qLAKwA8JGI9PrGkypjuBs+SByrRCqT+36MyjsBbq4cWAegV2Vem7q/IcusDdeRo6Y12mGctkMPgC79eg2A5QA+FJGBVDuUfRIUbIeokU5Fyws9+TYBMBHAKL3XXgDLRGSl97tAZYlzEVEv/JjxJHcCcBCA/QBMBzAJwFjPqJ1hryL5JoCFAOYDuE9E3kqVyeHyvJ68EwDMBPBXAPYAsK0awGivfxyrEXxI8nUAvwfwPwAeEpEVHiFzeWbdsp4kp2j9K9VjBsi/f+g6AL9ul6iYNjg90GaWvnYHMFlJONqLUqG2w3skXwHwOIAHADymxATJUhEdkBwF4CgAGwBYPYQM5TERWQwgUts6EsChAD4FYCsNSOK12XKSfwDwIIC7ROTJ3Pehxuc+H0XyHpJ9GVZpxBW+W6EnDO1TqfxGNr5+nk7yapJLhnAi0pskryA5tVIdWYhIMiC5MckrOTSsIjk21R+pV39TVtak7OYvSd5A8sMh3PsLJC90p1MVaIeAZJnk35B8f4jtcCjJEslvkfxjget/TfJTme3f/Yjk7iR/W6HRQq/xqIperOfrpX8Xpq7/BclJjSSjJ28PyR+SXOvVF3my+Ea5hOQ73t+hd19RigTzNK0tLDPJWSRf0TL7vbpqvfr1/U2v/pYlotcOU9TxMqVfd08OK/Xe3k3Zibtv36m/S/JcR8Ii7UByPMmfpeTJ0w7fJvlgDT1GqYAUe+W7e1lL8rS69+Ap8ww96NI30jhV4SMk55DcnORYkpNI/h3JF1O/i1PXLyE5Z6je17+e5F7qPX3jir36nSxXktxVSTuB5B4kr6uiSN/ZPE1yRhGZPRknkvxVSp4s2cWSViaiRn9nNyeSXFal3Z0s95I8Qu1lnLbDdJJf85xjnHKkDvNJbp9XzlSk/iLJ1Vp2XDA63kvyTL2P0/Rg2Hr69u/jjKpk9JR5WcqTscLfD2ruXamciUrGSgbnC/P3DfLAf+1F44EKynUyX1CjrLlV7tcn5DKS+xfxyCS79X1OlXrakogpEs6r0s6+HN+rU94Ukq9WsB2/HZaS3K+ArIEXUV/NoR+/Ld4meVQVPdyVoW0jLzvb589syfPa82oYtK+QXZyBueOd9TVKvz+kxo1G3vcnFTRsp9D9SK6roQBXzzPuPjXPd/KWvL9fqCGzK7vXy/Pz9FVcHcetL0TU+3F2c1UGR/h4qt/m203g2c5namQNA16XYVYe23G6U5t9LYd+XOR83ovGJc+WnJOdrJE2rhNpnT6e1bMog3RkOdXL0eMaBTxSzRBTBv5qHTK6/HmfnAoNtI4tvFQmrGNkF1QzMs+YLqnizdP3v0jTqSAHMZyOj12PiFhOZVD9dfR2gk/eOnp6pIaeQq+PuVtWp+gRsZSTiK6+Y7xR2Gpy35exfd3/PwsAgRua16mJq3UOpFxr5QOAx7xJ2krzZm4K4QlviiANN8FbBnATyQ2T+8hkaKL1/ATAFjr0XY3ETsYnayxAcPX+LnVNGiWtazsAl+vwfEcuE9Qh+JDk3wK4AMBAlekwqt4GADyi7VZrXla0LR6o0V4ltdNxAG4nOT6PkxrabTPw50QryP1UDbkr6eY0Z3BuTu8qnddBhhUIi+vMqbnrF9cpJ1DDngLgkiyG7eZgSB4E4BjPcdSqgwCW1CKi3s+SOkR0c68RgFNJ7qWylDqMhIEa5RYArlFi1Vu58p6+6hqptsVrdWzROcWpAL47Uk6x1uIOlfutjEW5QLQvyW0CEYlJHqAT9VHGyc4VGStbmeE3JW3Is0huq4Yd1PEiAHBhBq/j/h8B6MsgyxoMroJhnXIFwPnoTIga5EW6mqQWCehNcPdnjBJAssomi+1EAL5McpcWcYqrsupQ9TYOwP5OeV9VBTRjsa0TaLQL09UalaRzHNMBfMZrjJGGq/NQkltncB7rVTTU+50M4Ite6pmlnfMgylimq/+8dlSnvu8dqEIP1JtqljdxRnwcya4ajeB+d6TnDdEk5xEBGAPgkAzp7PoEd5+f0/uP0Nydyp3NHk1yC3US7bLjnZNzWgDgAA2PcRMV6vpxUwHM0DWalQzb5eczC3rZRnszIlk/2UmIPWdINP+4APEGbg5oYpY0FGwdANg/xyjPcMJ51r0qRRhdRB3r0PFOLUBE19neWT1wtL4z0OsabA5gV73/VsgEnFOc2W59bX2fECB5iqLZRu1jeh2hN0UyZdFsmV3dWwEYr1F8fd8E2N3fDhqB2CJ24x40npajf9lK6A4AbNkiRPQNu1aEnojkcZZWcR49AMa3mDMb7jaalEpTW0WuLUl2taFTZIDBucNWwYQqRHSKHdciqbRDuQV12Kw2ajYRx+FPn41tGwQtpExkjCpdLWYEnYhuU0Hjidh2YwbWbNYGRkSDwWBENBiMiJaaGAwtRcQNTHUGQ/OJ2GOqMxiaT8QtTXUGQ+NQ7Un8anC/3T5jX5FIlhtlWaHvliXFGcuMM9bfEetADS2DPDb/sX3m3T3t48c2dCnRQIa+ZAnZVsO734zL4DyylumXbSPEhpFAdwH77CkjeXI6TypLJFvXTwOw0K3Ir8B0AHgJyd4j/RkEi5Vkv6vhPQDgAwD3q8cJsnocDD45bSO+huGKhADwBpIjGwYy2Lyzz+VlAB8C2AbZV9K7PWLmIDnbIkink25ffxG5GcDNRe4qTW73t4gsRPIgMwqWa0Q0NByezd8D4J4ifcS3AOyWMyoCwIkkL6/Vp6txDl4uEg53mQZDw8JiQfssA3gZwGE5Uja3ndzOAI4UkTtJlkUkrBJ9GhqBhqNMg6HZ9hlgcB/GvKOnBHCZ7nLcCQ/FGgzDhgDJOXRrkW9U0fULdwTwfc2Py6ZOg6E4ERcBeAaD8x9Z4TZ4PYfkl0VkQHdgMxgMeYmoOe1dXrqJnGSMAFxH8mQlo0VGg6FARASAXyLZ5bqUk4zipanXa2QMjYwGQ04i6lkSbwK4AcWWg7nh2lgj45lKxpZIU/XEJneEljtGK/BOlBIMHiBiA06GpkVEN+L5z0jOGyiyj414JL6G5Fea2Wd05+8ByfyhiEQiEuor0u9iEaG+Ik3R+8wkDM1AWTeMLYnIEpLnaGQcwOAmTXnT1AjAT0hCRK6tNsc4TAQsAYh18j7W7yYj2ZB4RyTHqW2GZBeyDb1U3PWPR2NwWZJFR8PIEVGjRqRkvJHk3kgOpWkEGbtE5KrhJqNLK90yI5K7AzgWybkU05Gc0WAwtDYRFS4ynk2yB8BJDSDjlSRHicgPhouM3qJzkjwQwDcAHJyKaLH3KsOexDC0KhF1d+RYDfsLJAngC0jmCssFyRgC+D7JWER+2GgyeoeWbgzgSgAnev8OMXg+ReDd7wCA/0aykOEDLzWNNW292OsnW3pqGPGI6MjooszJJNcCOH0IkdFN+l+uh8hc3igyeiScBuBO7QO6h4VL6Wiv5HoAwNki8n9VytwUwLctYhqaSsQUGUsickYSGHH6ECKjm/T/gZb5PR3RjIo+kuQdlrk9gPuQnJdRzVm45xZ/D2COiPTpoI4f7dxc6MZmEoZmoKLnV4K4PuMZAK5TEhaJZH6f8bsk52pELBVZKO6uITkawB1KwrBGxHZTK99QEnalpjNCAO7dttQwtA4Rq5Dxpw0gYwjgH0heMgQyusGZbyF5jnKgRqR2KekiAA9rXaE1u6FtiFiBjF8BcMUQyej6jJcWIaOXkm4N4FwMjoJWvUTfn9O6AntC39B2RKxAxq8PFxlzynsagLGof9y4I937Xv0GQ/sRsQoZf9RAMl6QY6F4pAMtn1WSZR3dtChoaH8iViDj11KRkUMg42UkD1cyluqkpQQwFcmStVzyGwzrBRGrRMbvKBmLjDa6ARwC+DeSExO+Magj6x5KYtsMytCZRKxAxouQPLVRNDK6aY0tAFyso6H1+nE7Wrpp6HgipshYFpGLPTIWiYwuun2J5NY6KlpLrknWbAYj4p+SMapAxrwDOG6d5xgAp9SQy0VAO4nKYESsQ8bvDIGMBHC8DtjUiqxjvGsMBiNiBTJehOTB4rxpqhstnQFgJ13vGtT5rcFgRKxCxgDAWUiWlP3ZmRh14BZn79NI2QyGjiGiR8ZARFYjeTi3aOq4pzWLwYg4NDKGOvF+F4AnMDg9kbWfCAxOT9g8oaFziOhtLZjnJRnIfV1eHuv7FjpHGdt5GoZOQXkYjitzEfA3SA4HHYds2064/2+EZGR0pTWPoWOISHISso9EuoXWy0RkVbW+om6L8Q7JpwHsr2lm1jpGIzny24ho6BwiAngEyaZJWaKW2y7jDAA31Nh/xi3ofkKJmGc5WheAUV6UtKVsho4g4hiNQFngnnjPunfNC6ZigyEbESONOlkiYpQxSrn/v63vNidoMNQhon/4SpYBlTwjmR9mLNdg6GgMV6RyEbHPiGgwNI+IBoPBiGgwGBENBoMR0WAwIhoMhoJEbMURTRtlNXQcEVttCVkEoF8/00jakljbonLFaNMlkQGA3haTaRWA1TX+b4fINA/OyJe1mFN0cvVicO667Yj4Ro3o0wxlLgWwWp/gqCTTmhaRt5OJ+EaLjTE4uRa77Tjb7bAhd4BnKxi2ey7yZbftRpWUdLXxoekG/yqAd9E6T8e4tdJPt5iDyEXE37aY8P9bJ+1ZanxoDvRZ05I+i/q4Gn/UInYsAO5v12wpUMN/NRWVmgH3DOO9dWR53SjRXD7q+23I/xDAcGVSAmAxgIdbwI6LEVFE1gG4EYM7bjcDzqs+JCIva44fV0mLXmjX9GM9QaR7Cf0KwJvIv21m3jQ4KxF/LiJr9WH19ouIqtR/BbAc2aczsm57kcdbCpKj3qpd5xr7OSSPV7Xi1EtHpKcASrpt5rxhdOCjMpIwQHIQ7TVqy1E76jXQqLgUwMUYPOe+HiZmJGBPhlQhUmLPF5G73fHcNfonH2kKwhwGMCGjl7U5yuxRMQDw79pXrLWzu9Pphhg8LiFLG2yaoc3cptTnicgHaOOj2d2Z9CUA1yAZuOnKQMYd6ylTvdP2dYjodgVYC+DMDNsnuv/fnJE0Ln2dWs8hqA76jGOZoyJ0v6JTkGz0VS1FdSOrmwCYrG2cpe1m1Pn/gNrqbSJyvTrpqF11GqQM9CQAr6H6QTLu97P0qG1WIY+bAzyoTh/AebTTReRFdQxxxv7JK6i/gbEzgmkkt1UHUUoRMNBUKwKw3TD2edY3MrozMl8C8HlP33GVyCUA5qhdlKs4Q1GbKgE4uMZYgCPhEwBO1TZs6zYLPA8nmqIeBmBJFTI6w98WwClqvGWSZZIlfXWLyADJqQCOUiKUKuT2rkHOF5FfaCc7yuCJAxHpA/BNr+FZg4gRks2xvqkkpyeriEis8h6BZCTQXZcrTa1zpqMfdYukTvSyjHp1iMpSqJ5ax6dXaA93+NDdAE7w+myV7IYAziG5iYj0k+xK2U3Zc4hnaTYVpYhILbsLyZzh4dpXRdaU1IvIw66f4sNUWgnJqSQXMkFIMuIgYv17JcnDqpSzNckn9Pfpawe8z1/V35cLyvljLatPy6uE2JPh6yS7U2XtRPLaGtezRrnu/nbQsrpqkKNbPx/v6TVrHUudjmrpyjcSks9W0H81uDY5Xa/tzrPLuifbISqrK9Ov231+1OmrSlknk+zX3/tt4uvrbpIbZXWAaTn18xs59OPqPlavHTXsu9B7Rj6e5PUpRYaqHF9B/0nyTJLHkPwcyStIvlfBWAe8a14heWDaeHLIKC6ikbwxZVBxHaN+ieQtem8Pk1zj/WYZybXePdZ7OSf1GMndPNkk5YHd58NIvuZdl7WOkOQdJDerpjOv3SaQ/A815jBjHa5tF5M8ppLsOci4HcnfpIw4TDnEFSRvIHk6yaNJHkvyQpILKjhQ327WkLwoTxaS/i3JTUj+UsvNq59FfvDJU39RMgbe5yNIPlnBqAfqePX+Ct5mOcl5JHuKRMIKZBT9fKESyJfPGXtUpVHTuInkpzNGqmr3e24V+caQ/BcOHe+QPLwCwcWLSK83oJ5rSI4tQEY/Ip9A8vkKdtOfITqHFa67jeQulZxdDvmOJPl2A/Tz4yL6KTRc73Jp7zCYQ3UwZzaSncGzoh/AswDuAHCziLzlGm2oo1wpGacBOBvAkQAmZSxiBYAFAK4Vkf/S4wee1D4tc+jQTcGMAXALgPORPAlA7U9frXrr1d/n7cOJ9o1GaT9snpbp+mJl7VddCKBbR6FLBWzB9bd7AMzXMv+Ysw8WAKBON3UBOFwHc2Z6UxJZ+8UvITlD5WYRebqI3ag8XQDORXJcYABgXQP0s0DtbVEe/RSeN0vfuKZHf6Gv6Wpo470BjnUA3gPwBwBPAXhURJ5JpTBRI+d7fBlJTkSyzf++AHYGsA2S8zTcINFHOuL6GID7dbT249FTJHOORTvzMZJDdN5xgwgkN9aG68XQTjt2hiCq7zfccQeq00/oNEKU05FUm5/rAdArIh/WeBImj91sDmBvtZtpAKbofbh1on1IHq9apI77UQBP6cDcx1lakUOT1CF8wnOOQYP0s0JElhXRTxr/D/L6dsBdlCWmAAAAAElFTkSuQmCC"></div></header>
+<main>
+<div class="tabs" id="tabs"><button type="button" data-t="s" aria-pressed="true">Search</button><button type="button" data-t="a" aria-pressed="false">Add product photos</button><button type="button" data-t="r" aria-pressed="false" id="tabR">Sales report</button><button type="button" data-t="b" aria-pressed="false">Barcode print</button><button type="button" data-t="x" aria-pressed="false" id="tabX" hidden>Admin</button></div>
+<div id="pS">
+<section class="card" id="sc">
+ <h2>Take a photo of the product</h2>
+ <div class="row">
+  <label class="btn big">📷 Take photo<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
+  <label class="btn g big">🖼 Upload photos<input type="file" id="gal" accept="image/*" multiple hidden></label>
+ </div>
+ <div class="flt"><div class="flh">Filter results <small>(optional)</small><button type="button" class="lnk" id="fclr">Clear all</button></div>
+  <div class="fg" id="fgrid"></div></div>
+ <div class="mrow"><p class="hint" id="mstat">Loading photo search…</p><button type="button" class="rfb" id="rfb" title="Reload the picture library">⟳ Refresh</button><button type="button" class="rfb" id="dinst" hidden title="Install as a desktop app">🖥 Install on desktop</button></div>
+ <div class="prog" id="mprog"><i></i></div>
+ <div class="pstrip" id="pstrip" hidden></div>
+ <div id="pv" hidden><img id="pvi" alt="Your photo"><p id="pvt"></p></div>
+ <form class="search" id="sf" autocomplete="off"><input id="q" enterkeyhint="search" placeholder="Or type barcode / style code" aria-label="Barcode or style code" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Search</button></form>
+</section>
+<section class="card" id="det" hidden aria-live="polite"></section>
+<section class="card" id="rc" hidden>
+ <h2 id="rh">Closest matches</h2>
+ <p class="hint" id="rhint" style="margin:-4px 0 10px">Tap the product that looks the same.</p>
+ <div class="grid" id="grid"></div>
+</section>
+</div>
+<div id="pA" hidden>
+<section class="card">
+ <h2>Add a product to the photo library</h2>
+ <p class="hint" style="margin-top:0">Photos you save here are used by every outlet's search.</p>
+ <div class="step"><i>1</i>Tag photo</div>
+ <div class="row"><label class="btn g">🏷 Take tag photo<input type="file" id="tagf" accept="image/*" capture="environment" hidden></label></div>
+ <div class="ph" id="tagv"></div>
+ <div class="f2">
+  <div class="fld"><label for="abc">Barcode</label><input id="abc" placeholder="A206445" autocomplete="off"></div>
+  <div class="fld"><label for="ast">Style code</label><input id="ast" autocomplete="off"></div>
+  <div class="fld"><label for="aco">Colour</label><input id="aco" autocomplete="off"></div>
+  <div class="fld"><label for="aca">Category</label><input id="aca" autocomplete="off"></div>
+ </div>
+ <p class="hint" id="amsg"></p>
+ <div class="step"><i>2</i>Product photos (4–5, different angles)</div>
+ <div class="row"><label class="btn g">📷 Take photo<input type="file" id="pcam" accept="image/*" capture="environment" hidden></label><label class="btn g">🖼 Choose photos<input type="file" id="pgal" accept="image/*" multiple hidden></label></div>
+ <div class="ph" id="phv"></div>
+ <div class="step"><i>3</i>Save</div>
+ <button class="btn big" id="asave" type="button" disabled>Save to library</button>
+ <p class="hint" id="smsg"></p>
+</section>
+<section class="card"><h2>Outlet photo library — <span id="libn">0</span> products</h2><input class="q" id="lq" type="search" placeholder="Search style, colour, outlet" style="width:100%;font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink)"><ul class="lib" id="libl"></ul><p class="hint" id="libh"></p></section>
+</div>
+<div id="pR" hidden>
+<section class="card">
+ <h2>Picture-wise sales report</h2>
+ <label class="drop" id="sdrop"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b id="sdt">Upload sales details report (.xlsx)</b><small>Invoice-wise sale report (details) of your outlet</small></span><input type="file" id="sfile" accept=".xlsx,.xls,.csv"></label>
+ <p class="hint" id="srmsg"></p>
+</section>
+<section class="card" id="rpt" hidden>
+ <div class="rhd"><div><h2 id="rtt" style="margin:0">Sales report</h2><p class="hint" id="rsub" style="margin:2px 0 0"></p></div></div>
+ <div id="sropt" class="rbar" hidden>
+  <div class="ropt">
+   <div class="fld"><label for="rfrom">From</label><input type="date" id="rfrom"></div>
+   <div class="fld"><label for="rto">To</label><input type="date" id="rto"></div>
+   <div class="rms" id="rfg" style="display:contents"></div>
+   <div class="fld"><label for="rgrp">Show</label><select id="rgrp"><option value="sc">Style + colour</option><option value="s">Style only</option></select></div>
+   <div class="fld"><label for="rsort">Sort by</label><select id="rsort"><option value="dc" selected>Gender → Category</option><option value="q">Net qty (high → low)</option><option value="a">Amount (high → low)</option><option value="s">Style code</option><option value="g">Category</option></select></div>
+  </div>
+  <input type="search" id="rq" placeholder="Search style, colour, category" aria-label="Search report">
+  <div class="rbtn"><button type="button" class="btn" id="rxl">⬇ Excel</button><button type="button" class="btn" id="rpdf">⬇ PDF</button><button type="button" class="btn g" id="rprt">🖨 Print</button></div>
+  <p class="hint" id="rxmsg"></p>
+ </div>
+ <div class="rkpi" id="rkpi"></div>
+ <details class="rsd" open><summary>Summary</summary><div class="rtw" id="rsum"></div></details>
+ <h3 class="rdh">Picture-wise details</h3>
+ <div class="rtw"><table class="rt"><thead><tr><th>SL</th><th>Picture</th><th>Style / colour</th><th>Category</th><th class="n">MRP</th><th class="n">Sold</th><th class="n">Return</th><th class="n">Net qty</th><th class="n">Amount</th></tr></thead><tbody id="rtb"></tbody><tfoot id="rtf"></tfoot></table></div>
+ <p class="hint" id="rmore"></p>
+</section>
+</div>
+<div id="pB" hidden>
+<section class="card">
+ <h2>Barcode print</h2>
+ <p class="hint" style="margin-top:0">Type or scan a barcode (the 6 digits are enough) or a style code. Style, colour, size and MRP come from the uploaded stock report.</p>
+ <form class="search" id="bf" autocomplete="off"><input id="bq" enterkeyhint="done" placeholder="Barcode or style code" aria-label="Barcode or style code" autocapitalize="characters" spellcheck="false"><input id="bqn" type="number" min="1" max="999" value="1" aria-label="Number of labels" title="Number of labels" style="flex:0 0 64px;width:64px;text-align:center"><button class="btn" type="submit">Add</button></form>
+ <p class="hint" id="bmsg"></p>
+ <details id="bhist" hidden><summary>📋 Label list — <span id="bsum">0 items</span> <small class="hint">(tap to show / hide)</small></summary>
+ <div class="rtw"><table class="rt" id="btab"><thead><tr><th>SL</th><th>Product</th><th class="n">MRP</th><th class="n">Stock</th><th>Fabric / extra line</th><th class="n">Labels</th><th></th></tr></thead><tbody id="btb"></tbody><tfoot><tr><td colspan="5">Total labels</td><td class="n" id="btot">0</td><td></td></tr></tfoot></table></div></details>
+ <div class="bopt" id="bopt" hidden>
+  <div class="fld"><label for="bsz">Label size</label><select id="bsz"><option value="40x60" selected>40 × 60 mm (tag)</option><option value="38x58">38 × 58 mm (tag)</option><option value="50x75">50 × 75 mm (tag)</option><option value="50x25">50 × 25 mm</option><option value="38x25">38 × 25 mm</option><option value="40x30">40 × 30 mm</option><option value="50x30">50 × 30 mm</option><option value="60x40">60 × 40 mm</option></select></div>
+  <div class="fld"><label for="bmode">Print on</label><select id="bmode"><option value="roll" selected>Label printer (roll)</option><option value="a4">A4 sticker sheet</option></select></div>
+  <div class="fld"><label for="bext">Fabric / extra line for all labels (optional)</label><input id="bext" placeholder="80% TENCEL 20% RAYON" style="width:100%;box-sizing:border-box;min-height:40px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--card);color:inherit"></div>
+  <div class="fld bchk"><label><input type="checkbox" id="bcat" checked> Category</label><label><input type="checkbox" id="bbrd"> Border</label></div>
+ </div>
+ <div id="bpv" hidden><p class="hint" style="margin:10px 0 4px" id="bpvt">Preview</p><canvas id="bcv" style="max-width:100%;border:1px dashed var(--line);border-radius:6px;background:#fff"></canvas></div>
+ <div class="rbtn" id="bbtns" hidden><button type="button" class="btn" id="bpdf">⬇ PDF</button><button type="button" class="btn g" id="bprn">🖨 Print</button><button type="button" class="btn g" id="bstk">Use stock qty</button><button type="button" class="btn g" id="bclr">Clear list</button></div>
+ <p class="hint" id="bxmsg"></p>
+</section>
+</div>
+<div id="pX" hidden>
+<section class="card">
+ <h2>Admin — add pictures to the library</h2>
+ <p class="hint" style="margin-top:0">Only you see this tab. Upload Excel picture files, or a ZIP of them, or a ZIP of pictures with an Excel list of picture names. Added products become searchable for every outlet; they do not appear in the outlet library list.</p>
+ <label class="drop"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Upload Excel picture file(s) or ZIP (.xlsx / .zip)</b><small>ZIP may hold Excel picture files, or pictures + an Excel list (Picture name, Style, Colour, Category). Same picture for the same style + colour is skipped.</small></span><input type="file" id="xfile" accept=".xlsx,.zip,image/*" multiple></label>
+ <div class="prog" id="xprog" hidden><i></i></div>
+ <p class="hint" id="xmsg"></p>
+ <div class="rbtn" id="xbtns" hidden><button type="button" class="btn" id="xgo">Add to library</button><button type="button" class="btn g" id="xstop">Stop</button></div>
+ <div class="ph" id="xprev"></div>
+</section>
+<section class="card"><h2>Admin uploads — <span id="xn">0</span> products</h2><input id="xq" type="search" placeholder="Search style, colour" style="width:100%;box-sizing:border-box;font:inherit;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--card);color:var(--ink)"><ul class="lib" id="xlib"></ul><p class="hint" id="xlh"></p></section>
+</div>
+<section class="card" id="upc">
+ <h2>Outlet stock report (for price, sizes and stock)</h2>
+ <div id="upbox"><label class="drop"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Upload stock report (.xlsx)</b><small>Needed for price, sizes and stock, and to fill product details from the tag barcode</small></span><input type="file" id="file" accept=".xlsx,.xls,.csv"></label></div>
+ <div id="ldbox" hidden><p class="okt" id="okt">✓ Stock report uploaded</p><span style="display:flex;gap:6px"><button class="btn g" id="chg" type="button">Change</button><button class="btn g" id="rmv" type="button" style="color:var(--red);border-color:var(--red)">Remove</button></span></div>
+ <p class="hint" id="upmsg"></p><div class="prog" id="uprog" hidden><i></i></div>
+</section>
+<section class="card" lang="bn" id="tipS" hidden><details><summary>কীভাবে কাজ করে ও টিপস</summary>
+ <ul>
+  <li>প্রোডাক্ট যোগ করতে: প্রথমে ট্যাগের ছবি তুলুন (barcode পড়া গেলে এবং স্টক রিপোর্ট আপলোড করা থাকলে তথ্য নিজে থেকেই বসে যাবে), তারপর বিভিন্ন দিক থেকে ৪–৫টি ছবি তুলুন — সামনে, পেছনে, ভাঁজ করা, হ্যাঙ্গারে, প্রিন্টের ক্লোজআপ।</li>
+  <li>ভালো ফলাফলের জন্য: প্রোডাক্টটি যেন পুরো ফ্রেম জুড়ে থাকে, পর্যাপ্ত আলো থাকে এবং পেছনের ব্যাকগ্রাউন্ড সাদামাটা হয়।</li>
+  <li>সার্চের ছবিতে ট্যাগের barcode পরিষ্কার পড়া গেলে, সঠিক প্রোডাক্টটি সবার আগে দেখাবে।</li>
+  <li>সার্চের ছবি শুধু আপনার ফোনেই থাকে। শুধু “Save to library” চাপলে ছবি সংরক্ষণ হয় এবং সব আউটলেটের সাথে শেয়ার হয়।</li>
+ </ul></details></section>
+</main>
+<footer>Developed by Rangpur Team</footer>
+<script src="xlsx.full.min.js"></script>
+<script type="module">
+import {FilesetResolver,ImageEmbedder} from './vision_bundle.mjs';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up=s=>String(s==null?'':s).trim().toUpperCase().replace(/\s+/g,' ');
+const ncol=c=>up(c).replace(/[^A-Z0-9]/g,'').replace(/GREY/g,'GRAY').replace(/MEGENTA/g,'MAGENTA');
+const bdig=s=>String(s==null?'':s).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
+const bn=n=>Number(n).toLocaleString('en-IN');
+const tk=n=>'৳'+Number(Math.round(n)).toLocaleString('en-IN');
+const U=p=>new URL(p,location.href).href;
+const KEY=(s,c)=>up(s)+'|'+ncol(c);
+
+// ---------- tabs ----------
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('tabs').children)x.setAttribute('aria-pressed',x===b);$('pS').hidden=b.dataset.t!=='s';$('pA').hidden=b.dataset.t!=='a';$('pR').hidden=b.dataset.t!=='r';$('pX').hidden=b.dataset.t!=='x';$('pB').hidden=b.dataset.t!=='b';$('upc').hidden=b.dataset.t==='x';$('tipS').hidden=b.dataset.t!=='a';if(b.dataset.t==='a')renderLib();if(b.dataset.t==='x')renderX()});
+
+// ---------- products: built-in catalogue + outlet library ----------
+let CAT=null,EMB=null,embedder=null,ready=false;
+const PR=new Map(); // key -> {s,c,g,ci,sh:[docs]}
+const BYSTYLE=new Map();
+function prod(s,c,g){const k=KEY(s,c);let p=PR.get(k);if(!p){p={k,s:up(s),c:up(c),g:up(g),ci:null,sh:[]};PR.set(k,p);let a=BYSTYLE.get(p.s);if(!a)BYSTYLE.set(p.s,a=[]);a.push(k)}else if(!p.g&&g)p.g=up(g);return p}
+const sheets=new Map();
+function sheet(n){if(!sheets.has(n))sheets.set(n,new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>{sheets.delete(n);no()};im.src=U('t'+String(n).padStart(2,'0')+'.jpg')+VQ}));return sheets.get(n)}
+const urls=new Map();
+async function thumb(i){if(urls.has(i))return urls.get(i);const [,,,n,j]=CAT.items[i];const im=await sheet(n);const c=document.createElement('canvas');c.width=CAT.tw;c.height=CAT.th;c.getContext('2d').drawImage(im,(j%CAT.cols)*CAT.tw,Math.floor(j/CAT.cols)*CAT.th,CAT.tw,CAT.th,0,0,CAT.tw,CAT.th);const u=await new Promise(ok=>c.toBlob(b=>ok(URL.createObjectURL(b)),'image/jpeg',.9));urls.set(i,u);return u}
+const blobUrl=id=>'/_blob/'+encodeURIComponent(id);
+// clear (240x268) library pictures: sheets stored as assets, CAT.hi[n] = asset id; a few sheets decoded at a time, then released
+const hurls=new Map(),hq=new Map();let hact=0;
+function hpump(){while(hact<3&&hq.size){const [n,L]=hq.entries().next().value;hq.delete(n);hact++;(async()=>{const im=new Image();try{im.decoding='async';im.src=blobUrl(CAT.hi[n]);await im.decode();const W=CAT.htw||240,H=CAT.hth||268,C=CAT.hcols||CAT.cols;for(const r of L){try{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,(r.j%C)*W,Math.floor(r.j/C)*H,W,H,0,0,W,H);r.ok(await new Promise(ok=>c.toBlob(b=>ok(b?URL.createObjectURL(b):''),'image/jpeg',.92)))}catch(e){r.ok('')}}}catch(e){for(const r of L)r.ok('')}finally{im.src='';hact--;hpump()}})()}}
+function thumbHi(i){if(hurls.has(i))return hurls.get(i);const [,,,n,j]=CAT.items[i];if(!CAT.hi||!CAT.hi[n])return thumb(i);const pr=new Promise(ok=>{let L=hq.get(n);if(!L)hq.set(n,L=[]);L.push({j,ok})}).then(u=>{if(u)return u;hurls.delete(i);return thumb(i)});hurls.set(i,pr);hpump();return pr}
+const hasShop=p=>!!(p.sh.length&&p.sh[0].p&&p.sh[0].p[0]);
+function pimg(p,hi){if(hasShop(p))return Promise.resolve(blobUrl(p.sh[0].p[0].a));if(p.ci!=null)return hi?thumbHi(p.ci):thumb(p.ci);return Promise.resolve('')}
+// quick low-res picture first, then swap in the clear one
+function setImg(el,p){if(!el||!p)return;if(!hasShop(p)&&p.ci!=null&&hurls.has(p.ci)){thumbHi(p.ci).then(u=>{if(u)el.src=u}).catch(()=>{});return}pimg(p).then(u=>{if(u&&!el.dataset.hi)el.src=u;if(u&&!hasShop(p)&&p.ci!=null)thumbHi(p.ci).then(h=>{if(h){el.dataset.hi=1;el.src=h}}).catch(()=>{})}).catch(()=>{})}
+function b64(s){const bin=atob(s.trim());const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+function tob64(i8){let s='';const u=new Uint8Array(i8.buffer,i8.byteOffset,i8.length);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+let VQ='';
+function setM(p,msg){const pr=$('mprog');pr.hidden=p==null;pr.firstElementChild.style.width=(p||0)+'%';if(msg!=null)$('mstat').textContent=msg}
+async function getBuf(path,w0,w1){const r=await fetch(U(path));if(!r.ok)throw new Error(path+' '+r.status);const len=+r.headers.get('content-length')||0;if(!len||!r.body)return r.arrayBuffer();const rd=r.body.getReader(),out=new Uint8Array(len);let got=0;for(;;){const {done,value}=await rd.read();if(done)break;out.set(value,got);got+=value.length;setM(w0+(w1-w0)*got/len)}return out.buffer}
+function stat(){if(ready)setM(null,'Ready — '+bn(new Set([...CAT.items.map(x=>KEY(x[0],x[1])),...ADMN]).size)+' Noakhali products'+(CAT.asof?' (stock '+CAT.asof+')':'')+(LIBN?' + '+bn(LIBN)+' added by outlets':'')+'.')}
+$('rfb').onclick=()=>{$('rfb').disabled=true;$('rfb').textContent='⟳ Refreshing…';location.reload()};
+async function init(){
+ try{
+  setM(2,'Loading picture library…');
+  CAT=await (await fetch(U('catalog.json')+'?v='+Date.now(),{cache:'no-store'})).json();VQ='?v='+(CAT.items.length)+'-'+(CAT.emb||[]).length;
+  CAT.items.forEach((t,i)=>{prod(t[0],t[1],t[2]).ci=i});
+  {const ef=CAT.emb||['emb.txt'],parts=[];for(let i=0;i<ef.length;i++)parts.push(b64(new TextDecoder().decode(await getBuf(ef[i]+VQ,2+23*i/ef.length,2+23*(i+1)/ef.length))));EMB=new Int8Array(parts.reduce((s,a)=>s+a.length,0));let o=0;for(const a of parts){EMB.set(new Int8Array(a.buffer),o);o+=a.length}}
+  setM(25,'Loading photo search engine… (first time only)');
+  const model=b64(new TextDecoder().decode(await getBuf('model.txt',25,55)));
+  setM(55,'Starting photo search engine…');
+  const fs={wasmLoaderPath:U('vision_wasm_internal.js'),wasmBinaryPath:U('vision_wasm_internal.wasm')};
+  embedder=await ImageEmbedder.createFromOptions(fs,{baseOptions:{modelAssetBuffer:model,delegate:'CPU'},l2Normalize:true,quantize:false,runningMode:'IMAGE'});
+  ready=true;stat();window.__ready=true;chkSave();
+ }catch(e){console.error(e);setM(null,'');$('mstat').innerHTML='<span class="err">Photo search could not load ('+esc(e.message||e)+'). Check internet and refresh. Barcode / style search still works.</span>'}
+}
+
+// ---------- image helpers ----------
+function canvasOf(img,crop,max=640){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;const s=Math.min(1,max/Math.max(w*crop,h*crop));const c=document.createElement('canvas');c.width=Math.round(w*crop*s);c.height=Math.round(h*crop*s);c.getContext('2d').drawImage(img,w*(1-crop)/2,h*(1-crop)/2,w*crop,h*crop,0,0,c.width,c.height);return c}
+async function loadImg(f){const url=URL.createObjectURL(f);const img=new Image();img.src=url;await img.decode();return{img,url}}
+const embed=c=>embedder.embed(c).embeddings[0].floatEmbedding;
+function q8(v){const o=new Int8Array(v.length);for(let i=0;i<v.length;i++)o[i]=Math.max(-127,Math.min(127,Math.round(v[i]*CAT.scale)));return o}
+
+// ---------- outlet library (shared) ----------
+let ADMN=new Set();let db=null,usr=null,OWNER=false,LIBN=0,LIB=[],SV=[]; // SV: [{k,e:Int8Array}]
+function rebuildLib(docs){
+ for(const p of PR.values())p.sh=[];
+ SV=[];LIB=[];
+ for(const d of docs){const x=d.data?d.data():d;if(!x||!x.s||!Array.isArray(x.p))continue;const r={id:d.id,...x};LIB.push(r);const p=prod(x.s,x.c,x.g);p.sh.push(r);for(const ph of x.p){if(ph&&typeof ph.e==='string')try{SV.push({k:p.k,e:new Int8Array(b64(ph.e).buffer)})}catch(e){}}}
+ LIB.sort((a,b)=>(b.at||0)-(a.at||0));try{renderX()}catch(e){}LIBN=new Set(LIB.filter(r=>!r.adm).map(r=>KEY(r.s,r.c))).size;ADMN=new Set(LIB.filter(r=>r.adm).map(r=>KEY(r.s,r.c)));stat();renderLib();
+}
+async function initDB(){
+ try{
+  if(!window.claude||!claude.use)return;
+  db=await claude.use('db');usr=await claude.use('user');
+  OWNER=(await usr?.isOwner())??false;if(OWNER&&db)$('tabX').hidden=false;
+  if(!db){$('smsg').textContent='Shared library is not available here — open the app from its claude.ai link.';return}
+  db.collection('lib').onSnapshot(s=>rebuildLib(s.docs),e=>{console.error(e);$('libh').textContent='Could not load the outlet library.'});
+ }catch(e){console.error(e)}
+}
+function renderLib(){
+ if($('pA').hidden)return;
+ $('libn').textContent=bn(LIBN);
+ const q=up($('lq').value);
+ const a=LIB.filter(r=>(OWNER||!r.adm)&&(!q||(r.s+' '+r.c+' '+(r.o||'')+' '+(r.bc||'')).includes(q))).slice(0,100);
+ $('libl').innerHTML=a.map(r=>`<li><img alt="" src="${r.p[0]?esc(blobUrl(r.p[0].a)):''}"><span><b>${esc(r.s)}</b> · ${esc(r.c)}<br><small class="hint">${esc(r.g||'')} · ${r.p.length} photos${r.o?' · '+esc(r.o):''}${r.at?' · '+esc(new Date(r.at).toLocaleDateString('en-GB')):''}</small></span>${OWNER?`<button type="button" data-del="${esc(r.id)}">Delete</button>`:''}</li>`).join('')||'<li>No products added yet.</li>';
+ $('libh').textContent=LIB.length>100?'Showing latest 100 — search to narrow.':'';
+}
+$('lq').addEventListener('input',renderLib);
+$('libl').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b||!db)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sure?';return}
+ b.disabled=true;const r=LIB.find(x=>x.id===b.dataset.del);try{await db.doc('lib/'+b.dataset.del).delete();const as=await claude.use('assets');if(as&&r){for(const id of[...r.p.map(p=>p.a),r.t].filter(Boolean))try{await as.delete(id)}catch(_){}}}catch(x){b.textContent='Failed';console.error(x)}});
+
+// ---------- add product ----------
+let TAG=null,PH=[];
+function phView(){$('phv').innerHTML=PH.map((p,i)=>`<div><img alt="Photo ${i+1}" src="${p.url}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');chkSave()}
+$('phv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PH.splice(+b.dataset.i,1);phView()});
+async function addPh(files){for(const f of files){if(PH.length>=8)break;try{PH.push({f,...await loadImg(f)})}catch(e){}}phView()}
+$('pcam').addEventListener('change',e=>{addPh([...e.target.files]);e.target.value=''});
+$('pgal').addEventListener('change',e=>{addPh([...e.target.files]);e.target.value=''});
+$('tagf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{TAG={f,...await loadImg(f)}}catch(x){return}
+ $('tagv').innerHTML=`<div><img alt="Tag" src="${TAG.url}"><button type="button" aria-label="Remove tag photo">×</button></div>`;
+ $('amsg').textContent='Reading tag…';const bc=await readBarcode(TAG.img);
+ if(bc){$('abc').value=bc;if(findBarcode(bc)!=null){fillFromBc();return}}
+ const ok=await readTag(TAG);
+ if(!ok){if(bc)fillFromBc();else $('amsg').textContent='Tag could not be read — type barcode, or style and colour.'}chkSave()});
+$('tagv').addEventListener('click',e=>{if(e.target.closest('button')){TAG=null;$('tagv').innerHTML='';chkSave()}});
+function fillFromBc(){const ri=findBarcode($('abc').value);if(ri==null){$('amsg').textContent=DB?'Barcode not in the stock report — type style, colour and category.':'Upload the stock report to fill details from the barcode, or type them.';return}
+ const r=DB.recs[ri];$('abc').value=r[0];$('ast').value=r[1];$('aco').value=r[2];$('aca').value=r[5];
+ const p=PR.get(KEY(r[1],r[2]));$('amsg').innerHTML=`<div class="found">✓ ${esc(r[5])} · ${esc(r[1])} · ${esc(r[2])}${r[9]?' · MRP '+tk(r[9]):''}${p&&p.sh.length?'<br><small>Already has '+p.sh.reduce((s,d)=>s+d.p.length,0)+' outlet photos — new photos will be added.</small>':''}</div>`;chkSave()}
+let bct;$('abc').addEventListener('input',()=>{clearTimeout(bct);bct=setTimeout(()=>{if(findBarcode($('abc').value)!=null)fillFromBc()},300)});
+for(const id of['ast','aco','aca'])$(id).addEventListener('input',chkSave);
+function chkSave(){$('asave').disabled=!(ready&&db&&up($('ast').value)&&up($('aco').value)&&PH.length>=1);
+ $('smsg').textContent=!db?'Shared library works only in the claude.ai app link.':PH.length&&PH.length<4?'Tip: 4–5 photos give better results.':''}
+async function shrink(img,max,q){const c=canvasOf(img,1,max);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}
+$('asave').addEventListener('click',async()=>{
+ const b=$('asave'),m=$('smsg');b.disabled=true;
+ try{
+  const assets=await claude.use('assets');if(!assets)throw new Error('You do not have permission to upload photos — ask the owner for access.');
+  const s=up($('ast').value),c=up($('aco').value),g=up($('aca').value),bc=up($('abc').value);
+  const out=[];
+  for(let i=0;i<PH.length;i++){m.textContent='Saving photo '+(i+1)+' of '+PH.length+'…';
+   const e=q8(embed(canvasOf(PH[i].img,1)));
+   const a=await assets.upload(await shrink(PH[i].img,560,.8));out.push({a:a.id,e:tob64(e)})}
+  let t=null;if(TAG){m.textContent='Saving tag photo…';t=(await assets.upload(await shrink(TAG.img,900,.8))).id}
+  const r=bc?findBarcode(bc):null,mrp=r!=null?DB.recs[r][9]:0;
+  const doc={s,c,g,bc:bc||'',mrp:mrp||0,o:DB?.outlet||'',by:(await usr?.id?.())||null,at:Date.now(),p:out,t};
+  await db.doc('lib/'+(s+'_'+c).replace(/[^A-Z0-9]+/g,'-').slice(0,60)+'-'+Date.now().toString(36)).set(doc);
+  PH=[];TAG=null;phView();$('tagv').innerHTML='';for(const id of['abc','ast','aco','aca'])$(id).value='';$('amsg').textContent='';
+  m.innerHTML='<b style="color:var(--grn)">✓ Saved — '+esc(s)+' · '+esc(c)+' ('+out.length+' photos). Every outlet can now find it.</b>';
+ }catch(x){console.error(x);chkSave();m.innerHTML='<span class="err">Could not save: '+esc(x.message||x)+'</span>'}
+});
+
+
+// ---------- read price tag with Claude ----------
+let SMP;
+async function getSample(){if(SMP!==undefined)return SMP;try{SMP=window.claude?await claude.use('sample'):null;if(SMP){const l=await SMP.limits().catch(()=>null);if(l&&l.images===false)SMP=null}}catch(e){SMP=null}return SMP}
+async function readTag(T){
+ const s=await getSample();if(!s)return false;
+ $('amsg').textContent='Reading the tag text…';
+ try{
+  const blob=await shrink(T.img,1400,.88);
+  const r=await s.json('This is a photo of a price tag / hang tag of a Sailor clothing product (Bangladesh). Read the printed text and return ONLY JSON: {"barcode":"","style":"","colour":"","category":"","mrp":0}. barcode = the barcode number printed under the bars (often like A206445 or 6 digits; keep a leading letter if printed). style = the style code (e.g. AA-WI62-OMKP-1003, letters/digits with hyphens). colour = the colour name. category = the product type/category as printed (e.g. MENS KNIT T-SHIRT). mrp = price number only. Use "" or 0 for anything not visible. Do not guess.',{images:[blob],modelTier:'quick'});
+  const g=v=>up(typeof v==='string'||typeof v==='number'?v:'');
+  let bc=g(r&&r.barcode).replace(/\s+/g,''),st=g(r&&r.style).replace(/\s+/g,''),co=g(r&&r.colour),ca=g(r&&r.category);
+  if(/^\d{6}$/.test(bdig(bc)))bc='A'+bdig(bc);
+  if(bc&&!$('abc').value)$('abc').value=bc;
+  if(bc&&findBarcode(bc)!=null){$('abc').value=bc;fillFromBc();return true}
+  if(!st&&!co&&!bc)return false;
+  // match to library
+  const ks=BYSTYLE.get(st)||[];let k=null;
+  if(ks.length){k=ks.find(x=>x===KEY(st,co))||ks.find(x=>co&&(x.split('|')[1].includes(ncol(co))||ncol(co).includes(x.split('|')[1])))||null}
+  if(st)$('ast').value=st;
+  if(k){const p=PR.get(k);$('aco').value=co||p.c;$('aca').value=p.g||ca}else{if(co)$('aco').value=co;const p0=ks.length?PR.get(ks[0]):null;$('aca').value=(p0&&p0.g)||ca}
+  const m=Number(String(r&&r.mrp||'').replace(/[^0-9.]/g,''))||0;
+  $('amsg').innerHTML=`<div class="found">✓ Read from tag: ${esc($('ast').value)} · ${esc($('aco').value)}${$('aca').value?' · '+esc($('aca').value):''}${m?' · MRP '+tk(m):''}<br><small>Please check the details before saving.</small></div>`;
+  chkSave();return true;
+ }catch(e){console.warn(e);if(e&&e.code==='not_granted')SMP=null;return false}
+}
+
+// ---------- description filter ----------
+const BNW=[['টি-শার্ট','T-SHIRT'],['টিশার্ট','T-SHIRT'],['গেঞ্জি','T-SHIRT'],['জ্যাকেট','JACKET'],['জাকেট','JACKET'],['শার্ট','SHIRT'],['পোলো','POLO'],['পাঞ্জাবি','PANJABI'],['পাঞ্জাবী','PANJABI'],['কুর্তা','KURTA'],['কুর্তি','KURTI'],['ফতুয়া','FOTUA'],['প্যান্ট','PANT'],['ট্রাউজার','TROUSER'],['জিন্স','DENIM'],['জুতা','SHOES'],['স্যান্ডেল','SANDAL'],['স্নিকার','SNEAKER'],['মানিব্যাগ','WALLET'],['ব্যাগ','BAG'],['বেল্ট','BELT'],['ওয়ালেট','WALLET'],['শাল','SHAWL'],['স্কার্ফ','SCARF'],['ওড়না','SCARF'],['ফ্রক','FROCK'],['ব্লেজার','BLAZER'],['সোয়েটার','SWEATER'],['সুয়েটার','SWEATER'],['হুডি','HOODIE'],['থ্রিপিস','3PCS'],['থ্রি পিস','3PCS'],['টুপিস','2PCS'],['টু পিস','2PCS'],['শাড়ি','SAREE'],['মাফলার','MUFFLER'],['টুপি','CAP'],['কোট','COAT'],['পায়জামা','PAJAMA'],['লেগিংস','LEGGINGS'],['টপস','TOPS'],
+ ['পুরুষ','MENS'],['জেন্টস','MENS'],['ছেলেদের','MENS'],['মহিলা','WOMENS'],['মেয়েদের','WOMENS'],['লেডিস','WOMENS'],['নারী','WOMENS'],['বাচ্চা ছেলে','BOYS'],['বাচ্চা মেয়ে','GIRLS'],['ছেলে','BOYS'],['মেয়ে','GIRLS'],['নবজাতক','NEWBORN'],['বেবি','NEWBORN'],
+ ['কালো','BLACK'],['সাদা','WHITE'],['লাল','RED'],['নীল','BLUE'],['আকাশি','SKY'],['সবুজ','GREEN'],['হলুদ','YELLOW'],['গোলাপি','PINK'],['ধূসর','GRAY'],['ছাই','GRAY'],['বাদামি','BROWN'],['খয়েরি','MAROON'],['মেরুন','MAROON'],['কমলা','ORANGE'],['বেগুনি','PURPLE'],['নেভি','NAVY'],['অফ হোয়াইট','OFFWHITE'],['ক্রিম','CREAM']];
+const GEN={MEN:'MENS',MENS:'MENS',MAN:'MENS',GENTS:'MENS',MALE:'MENS',WOMEN:'WOMENS',WOMENS:'WOMENS',WOMAN:'WOMENS',LADIES:'WOMENS',LADY:'WOMENS',FEMALE:'WOMENS',BOY:'BOYS',BOYS:'BOYS',GIRL:'GIRLS',GIRLS:'GIRLS',NEWBORN:'NEWBORN',BABY:'NEWBORN',INFANT:'NEWBORN',KIDS:'KIDS',KID:'KIDS',CHILD:'KIDS',CHILDREN:'KIDS'};
+const SYN={SHOE:['SHOE','SANDAL','SNEAKER','LOAFER','BOOT','BALLERINA','SLIPPER','MOCCASIN','FOOTWEAR'],SHOES:['SHOE','SANDAL','SNEAKER','LOAFER','BOOT','BALLERINA','SLIPPER','MOCCASIN','FOOTWEAR'],FOOTWEAR:['SHOE','SANDAL','SNEAKER','LOAFER','BOOT','BALLERINA','SLIPPER','MOCCASIN','FOOTWEAR'],
+ TSHIRT:['T-SHIRT'],TEE:['T-SHIRT'],'T-SHIRT':['T-SHIRT'],SWEATER:['PULLOVER','SWEAT','CARDIGAN','SWEATER'],PANT:['PANT','TROUSER','PAJAMA','PALAZZO','JOGGER','LEGGINGS'],PANTS:['PANT','TROUSER','PAJAMA','PALAZZO','JOGGER','LEGGINGS'],JEANS:['DENIM'],JEAN:['DENIM'],
+ PUNJABI:['PANJABI'],PANJABI:['PANJABI'],JACKET:['JACKET','BLAZER','OUTERWEAR','COAT'],JACKETS:['JACKET','BLAZER','OUTERWEAR','COAT'],GREY:['GRAY'],SALWAR:['3PCS'],KAMEEZ:['3PCS'],PURSE:['BAG','WALLET'],OFFWHITE:['OFFWHITE','OFF WHITE']};
+const STOP=new Set(['A','AN','THE','OF','FOR','IS','IT','THIS','THAT','PRODUCT','ITEM','AND','WITH','ER','DER','KI','EI','ETA','SAILOR']);
+let CATW=null,COLW=null;
+function words(){if(CATW)return;CATW=new Set();COLW=new Set();const cs=new Set();for(const p of PR.values()){if(p.g&&!cs.has(p.g)){cs.add(p.g);for(const w of p.g.split(/[^A-Z0-9-]+/))if(w.length>1)CATW.add(w)}for(const w of p.c.split(/[^A-Z]+/))if(w.length>2)COLW.add(w)}
+ $('dscl').innerHTML=[...cs].sort().map(c=>`<option value="${esc(c)}">`).join('')}
+function parseDesc(q){
+ q=String(q||'').toLowerCase();for(const [b,e] of BNW)q=q.split(b).join(' '+e+' ');
+ const toks=up(q).replace(/[^A-Z0-9\- ]+/g,' ').split(' ').filter(w=>w&&!STOP.has(w));
+ const f={gen:null,col:[],cat:[],raw:up(q)};words();
+ for(let w of toks){
+  if(GEN[w]){f.gen=GEN[w];continue}
+  if(COLW.has(w)||SYN[w]&&w==='GREY'){f.col.push(SYN[w]||[w]);continue}
+  if(SYN[w]){f.cat.push(SYN[w]);continue}
+  if(CATW.has(w)){f.cat.push([w]);continue}
+  const s=w.replace(/(ES|S)$/,'');if(s.length>2&&CATW.has(s)){f.cat.push([s]);continue}
+  if(w.length>2&&[...CATW].some(x=>x.includes(w))){f.cat.push([w]);continue}
+  if(/\d/.test(w)&&w.length>=3)f.cat.push([w]); // style part like WI62
+ }
+ return f}
+function descOn(f){return !!(f&&(f.gen||f.col.length||f.cat.length))}
+function matchDesc(p,f){
+ const g=p.g||'',hay=g+' '+p.s,c=ncol(p.c);
+ if(f.gen){const g0=g.split(' ')[0];if(f.gen==='KIDS'){if(!/^(BOYS|GIRLS|NEWBORN|KIDS)/.test(g0)&&!/KIDS/.test(g))return false}else if(f.gen==='MENS'?!(g0==='MENS'||g0==='MEN'):!g0.startsWith(f.gen))return false}
+ for(const alts of f.cat)if(!alts.some(a=>hay.includes(a)))return false;
+ for(const alts of f.col)if(!alts.some(a=>c.includes(a.replace(/[^A-Z0-9]/g,''))))return false;
+ return true}
+
+// ---------- admin: Excel picture files → library ----------
+let XQ=null,XSTOP=false;
+const LIBS2={};function libjs2(u){return LIBS2[u]||(LIBS2[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete LIBS2[u];no(new Error('Could not load a helper file — check the internet connection.'))};document.head.appendChild(s)}))}
+const xmlOf=s=>new DOMParser().parseFromString(s,'application/xml');
+const rels=async(zip,path)=>{const f=zip.file(path);const m=new Map();if(!f)return m;for(const r of xmlOf(await f.async('string')).getElementsByTagNameNS('*','Relationship'))m.set(r.getAttribute('Id'),r.getAttribute('Target'));return m};
+const joinP=(base,rel)=>{if(rel.startsWith('/'))return rel.slice(1);const a=base.split('/');a.pop();for(const s of rel.split('/')){if(s==='..')a.pop();else if(s!=='.')a.push(s)}return a.join('/')};
+const H_ST=['STYLE_CODE','STYLE CODE','STYLE NAME','STYLE'],H_CO=['COLOR NAME','COLOUR NAME','COLOUR','COLOR'],H_CA=['CATEGORY NAME','CATEGORY','CAETGORY NAME'];
+const fnd=(h,ns)=>{for(const n of ns){const i=h.indexOf(n);if(i>=0)return i}return -1};
+async function readPicXlsx(file){
+ const buf=await file.arrayBuffer();const zip=await JSZip.loadAsync(buf);const wb=XLSX.read(buf,{type:'array',dense:true,cellStyles:false});
+ const wx=xmlOf(await zip.file('xl/workbook.xml').async('string'));const wr=await rels(zip,'xl/_rels/workbook.xml.rels');const out=[];let sheetsUsed=0,skipped=0;
+ for(const sh of wx.getElementsByTagNameNS('*','sheet')){
+  const name=sh.getAttribute('name');const rid=sh.getAttribute('r:id')||[...sh.attributes].find(a=>a.localName==='id')?.value;const tgt=wr.get(rid);if(!tgt)continue;
+  const sp=joinP('xl/workbook.xml',tgt);const sr=await rels(zip,sp.replace(/([^/]+)$/,'_rels/$1.rels'));
+  const dt=[...sr.values()].find(v=>/drawings\/drawing\d+\.xml$/.test(v));if(!dt)continue;
+  const dp=joinP(sp,dt);const df=zip.file(dp);if(!df)continue;const dr=await rels(zip,dp.replace(/([^/]+)$/,'_rels/$1.rels'));
+  const ws=wb.Sheets[name];if(!ws||!ws['!ref'])continue;const rg=XLSX.utils.decode_range(ws['!ref']);rg.s.r=0;rg.s.c=0;ws['!ref']=XLSX.utils.encode_range(rg);
+  const aoa=XLSX.utils.sheet_to_json(ws,{header:1,blankrows:true,defval:null,raw:false});
+  let h=-1,cs=-1,cc=-1,cg=-1;for(let i=0;i<Math.min(40,aoa.length);i++){const H=(aoa[i]||[]).map(up);const a=fnd(H,H_ST),b=fnd(H,H_CO);if(a>=0&&b>=0){h=i;cs=a;cc=b;cg=fnd(H,H_CA);break}}
+  if(h<0)continue;sheetsUsed++;
+  const dx=xmlOf(await df.async('string'));const anchors=[...dx.getElementsByTagNameNS('*','twoCellAnchor'),...dx.getElementsByTagNameNS('*','oneCellAnchor')];
+  for(const a of anchors){const fr=a.getElementsByTagNameNS('*','from')[0];const blip=a.getElementsByTagNameNS('*','blip')[0];if(!fr||!blip){skipped++;continue}
+   const r=+fr.getElementsByTagNameNS('*','row')[0]?.textContent;const emb=blip.getAttribute('r:embed')||[...blip.attributes].find(x=>x.localName==='embed')?.value;const mt=dr.get(emb);
+   const row=aoa[r];if(!(r>h)||!row||!row[cs]||!mt){skipped++;continue}
+   const mf=zip.file(joinP(dp,mt));if(!mf){skipped++;continue}
+   out.push({s:up(row[cs]),c:up(row[cc]).replace(/\.+$/,''),g:cg>=0?up(row[cg]):'',get:()=>mf.async('blob'),src:file.name})}}
+ if(!sheetsUsed){const e=new Error(file.name+': no sheet with pictures and Style + Colour columns found.');e.noPics=true;e.wb=wb;throw e}
+ return{items:out,skipped}}
+const fnKey=n=>String(n).split('/').pop().replace(/\.[^.]+$/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function readMap(wb,maps){let n=0;for(const name of wb.SheetNames){const aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,blankrows:false,defval:null,raw:false});
+  for(let i=0;i<Math.min(40,aoa.length);i++){const H=(aoa[i]||[]).map(up);const pi=H.findIndex(x=>/PICTURE NAME|PIC NAME|IMAGE NAME|FILE NAME|PICTURE FILE|PHOTO NAME/.test(x)),si=fnd(H,H_ST),ci=fnd(H,H_CO);
+   if(pi<0||si<0||ci<0)continue;const gi=fnd(H,H_CA);
+   for(const r of aoa.slice(i+1)){if(!r||!r[pi]||!r[si])continue;maps.set(fnKey(r[pi]),{s:up(r[si]),c:up(r[ci]).replace(/\.+$/,''),g:gi>=0?up(r[gi]):''});n++}break}}
+ return n}
+let KI=null;function keyIdx(){if(KI)return KI;KI=new Map();CAT.items.forEach((x,i)=>{const k=KEY(x[0],x[1]);let a=KI.get(k);if(!a)KI.set(k,a=[]);a.push(i)});return KI}
+function catDot(i,v){const D=CAT.dim,o=i*D;let s=0;for(let j=0;j<D;j++)s+=EMB[o+j]*v[j];return s/CAT.scale}
+async function sha(b){const d=await crypto.subtle.digest('SHA-1',await b.arrayBuffer());return [...new Uint8Array(d)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('xfile').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const m=$('xmsg');m.className='hint';$('xbtns').hidden=true;XQ=null;
+ try{m.textContent='Loading…';await libjs2('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');if(!window.XLSX)throw new Error('Excel reader still loading — try again.');
+  let all=[],sk=0;const imgs=[],maps=new Map(),noteBad=[];
+  const asFile=(name,blob)=>({name,arrayBuffer:()=>blob.arrayBuffer()});
+  const takeXlsx=async(f)=>{try{const r=await readPicXlsx(f);all=all.concat(r.items);sk+=r.skipped}catch(x){if(x.noPics){if(!readMap(x.wb,maps))noteBad.push(f.name)}else noteBad.push(f.name)}};
+  for(const f of fs){m.textContent='Reading '+f.name+'…';
+   if(/\.zip$/i.test(f.name)){const z=await JSZip.loadAsync(await f.arrayBuffer());const ents=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(__MACOSX|\.)/.test(x.name));
+    for(const x of ents){if(/\.xlsx$/i.test(x.name)){m.textContent='Reading '+x.name.split('/').pop()+'…';await takeXlsx(asFile(x.name.split('/').pop(),await x.async('blob')))}
+     else if(/\.(jpe?g|png|webp)$/i.test(x.name))imgs.push({name:x.name.split('/').pop(),get:()=>x.async('blob')})}}
+   else if(/\.xlsx$/i.test(f.name))await takeXlsx(f);
+   else if(/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name))imgs.push({name:f.name,get:async()=>f})}
+  // loose pictures: match by Excel list, else by file name "STYLE-CODE COLOUR.jpg"
+  let um=0;for(const im of imgs){const k=fnKey(im.name);let r=maps.get(k);
+   if(!r){const base=im.name.replace(/\.[^.]+$/,'').toUpperCase().replace(/_/g,' ').trim();const mm=base.match(/^([A-Z0-9]+(?:-[A-Z0-9#]+){2,})[\s-]+([A-Z][A-Z0-9 &\/.-]*)$/);
+    if(mm){const s=mm[1],c=mm[2].replace(/\s*\(\d+\)$/,'').trim();r={s,c,g:PR.get(KEY(s,c))?.g||''}}}
+   if(r)all.push({s:r.s,c:r.c,g:r.g,get:im.get,src:im.name});else um++}
+  if(um)noteBad.push(um+' picture(s) could not be matched to a style + colour');
+  const keys=new Set(all.map(x=>KEY(x.s,x.c)));const known=[...keys].filter(k=>PR.has(k)).length;
+  XQ=all;m.textContent=`Found ${bn(all.length)} pictures for ${bn(keys.size)} style + colours (${bn(keys.size-known)} new, ${bn(known)} already in library).${sk?' '+sk+' pictures had no style row and are ignored.':''} Duplicates are skipped automatically.${noteBad.length?' Not used: '+noteBad.join('; ')+'.':''}`;
+  if(!all.length){$('xbtns').hidden=true;return}
+  $('xbtns').hidden=false;$('xgo').disabled=!ready;
+ }catch(x){console.error(x);m.className='hint err';m.textContent=x.message||String(x)}});
+$('xstop').addEventListener('click',()=>{XSTOP=true});
+$('xgo').addEventListener('click',async()=>{if(!XQ||!ready)return;const m=$('xmsg'),pr=$('xprog'),b=$('xgo');b.disabled=true;XSTOP=false;pr.hidden=false;m.className='hint';
+ let assets;try{assets=await claude.use('assets')}catch(e){}if(!assets||!db){m.className='hint err';m.textContent='Uploading is available only in the claude.ai app link.';b.disabled=false;return}
+ const KIx=keyIdx(),seen=new Set(),newV=new Map(),groups=new Map();let dup=0,bad=0,n=0,saved=0;
+ const exist=k=>{const v=[];for(const i of(KIx.get(k)||[]))v.push(e=>catDot(i,e));for(const x of SV)if(x.k===k)v.push(e=>dot(x.e,e));return v};
+ try{
+  for(const it of XQ){if(XSTOP)break;n++;pr.firstElementChild.style.width=(n/XQ.length*50)+'%';if(n%5===0)m.textContent='Checking pictures '+n+' / '+XQ.length+'…';
+   const k=KEY(it.s,it.c);let blob;try{blob=await it.get()}catch(e){bad++;continue}
+   const hs=k+'#'+await sha(blob);if(seen.has(hs)){dup++;continue}seen.add(hs);
+   let L;try{L=await loadImg(blob)}catch(e){bad++;continue}
+   const w=L.img.naturalWidth,h=L.img.naturalHeight;if(Math.min(w,h)<40){URL.revokeObjectURL(L.url);bad++;continue}
+   const e=embed(canvasOf(L.img,1));const ex=exist(k);const mine=newV.get(k)||[];
+   const total=(KIx.get(k)||[]).length+SV.filter(x=>x.k===k).length/1+mine.length;
+   if(ex.some(f=>f(e)>.95)||mine.some(v=>{let s=0;for(let j=0;j<v.length;j++)s+=v[j]*e[j];return s>.95})||total>=4){URL.revokeObjectURL(L.url);dup++;continue}
+   mine.push(Float32Array.from(e));newV.set(k,mine);
+   let gp=groups.get(k);if(!gp)groups.set(k,gp={s:it.s,c:it.c,g:it.g||PR.get(k)?.g||'',ph:[]});gp.ph.push({img:L.img,url:L.url,e})}
+  let gi=0;const G=[...groups.values()];
+  for(const gp of G){if(XSTOP)break;gi++;pr.firstElementChild.style.width=(50+gi/G.length*50)+'%';m.textContent='Saving '+gi+' / '+G.length+' — '+gp.s+' · '+gp.c;
+   const out=[];for(const ph of gp.ph){const a=await assets.upload(await shrink(ph.img,560,.8));out.push({a:a.id,e:tob64(q8(ph.e))});URL.revokeObjectURL(ph.url)}
+   await db.doc('lib/'+(gp.s+'_'+gp.c).replace(/[^A-Z0-9]+/g,'-').slice(0,60)+'-'+Date.now().toString(36)).set({s:gp.s,c:gp.c,g:gp.g,bc:'',mrp:0,o:'',by:(await usr?.id?.())||null,at:Date.now(),p:out,t:null,adm:1});saved++}
+  pr.firstElementChild.style.width='100%';
+  m.innerHTML=`<b style="color:var(--grn)">✓ ${XSTOP?'Stopped. ':''}Added ${bn(saved)} products (${bn([...groups.values()].slice(0,saved).reduce((s,g)=>s+g.ph.length,0))} pictures).</b> Skipped ${bn(dup)} duplicates${bad?', '+bn(bad)+' unreadable':''}.`;
+  XQ=null;$('xbtns').hidden=true;
+ }catch(x){console.error(x);m.className='hint err';m.textContent='Stopped with an error: '+(x.message||x)+(saved?' — '+saved+' products were saved.':'')}
+ b.disabled=false;setTimeout(()=>{pr.hidden=true},1500)});
+function renderX(){if($('pX').hidden)return;const q=up($('xq').value);const A=LIB.filter(r=>r.adm);$('xn').textContent=bn(new Set(A.map(r=>KEY(r.s,r.c))).size);
+ const a=A.filter(r=>!q||(r.s+' '+r.c+' '+(r.g||'')).includes(q)).slice(0,100);
+ $('xlib').innerHTML=a.map(r=>`<li><img alt="" src="${r.p[0]?esc(blobUrl(r.p[0].a)):''}"><span><b>${esc(r.s)}</b> · ${esc(r.c)}<br><small class="hint">${esc(r.g||'')} · ${r.p.length} pictures${r.at?' · '+esc(new Date(r.at).toLocaleDateString('en-GB')):''}</small></span><button type="button" data-del="${esc(r.id)}">Delete</button></li>`).join('')||'<li>No admin uploads yet.</li>';
+ $('xlh').textContent=A.length>100?'Showing latest 100 — search to narrow.':''}
+$('xq').addEventListener('input',renderX);
+$('xlib').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b||!db||!OWNER)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sure?';return}
+ b.disabled=true;const r=LIB.find(x=>x.id===b.dataset.del);try{await db.doc('lib/'+b.dataset.del).delete();const as=await claude.use('assets');if(as&&r){for(const id of r.p.map(p=>p.a).filter(Boolean))try{await as.delete(id)}catch(_){}}}catch(x){b.textContent='Failed';console.error(x)}});
+// ---------- photo search ----------
+function scoreCat(v){const D=CAT.dim,N=CAT.items.length,out=new Float32Array(N);for(let i=0;i<N;i++){let s=0,o=i*D;for(let j=0;j<D;j++)s+=EMB[o+j]*v[j];out[i]=s/CAT.scale}return out}
+function dot(a,v){let s=0;for(let j=0;j<a.length;j++)s+=a[j]*v[j];return s/CAT.scale}
+let PHS=[],PSEL=0;
+async function analyze(P){
+ const img=new Image();img.src=P.url;try{await img.decode()}catch(e){P.err='Could not open this photo.';return}
+ P.bc=await readBarcode(img);P.bri=P.bc?findBarcode(P.bc):null;
+ if(!ready){if(!P.bc)P.err='Photo search is still loading — please wait and try again.';return}
+ const best=new Map();const put=(k,s)=>{if(!(best.get(k)>=s))best.set(k,s)};
+ try{for(const cr of [1,.8,.6]){const e=embed(canvasOf(img,cr));const s=scoreCat(e);for(let i=0;i<s.length;i++)put(KEY(CAT.items[i][0],CAT.items[i][1]),s[i]);for(const x of SV)put(x.k,dot(x.e,e)+.02)}}
+ catch(e){console.error(e);P.err='Photo search failed on this browser ('+(e.message||e)+'). Try Chrome, or type the barcode / style.';return}
+ P.best=best;let tk=null,ts=-9;for(const [k,v] of best)if(v>ts){ts=v;tk=k}P.top=tk?PR.get(tk):null}
+function drawStrip(){const el=$('pstrip');if(PHS.length<2){el.hidden=true;el.innerHTML='';return}el.hidden=false;
+ el.innerHTML=`<p class="hint">${bn(PHS.length)} photos — tap a photo to see its matches${PHS.some(p=>p.st!=='done')?' · searching '+bn(PHS.filter(p=>p.st==='done').length+1)+' / '+bn(PHS.length)+'…':''}</p><div class="psl">`+PHS.map((P,i)=>`<button type="button" class="pth${i===PSEL?' on':''}" data-i="${i}" aria-label="Photo ${i+1}"><img alt="" src="${esc(P.url)}"><span><b>${i+1}</b> ${P.st!=='done'?'…':P.top?esc(P.top.s):P.bri!=null?'Barcode':'—'}</span></button>`).join('')+'</div>'}
+function showPh(i,scroll){PSEL=i;const P=PHS[i];drawStrip();
+ LAST=null;window.__last=null;$('det').hidden=true;$('det').innerHTML='';$('rc').hidden=true;$('grid').innerHTML='';
+ $('pvi').src=P.url;$('pv').hidden=false;
+ if(P.st!=='done'){$('pvt').textContent='Searching…';return}
+ if(P.bri!=null){$('pvt').textContent='Barcode read from tag: '+P.bc;detailRec(P.bri)}
+ if(!P.best){if(P.err)$('pvt').innerHTML='<span class="err">'+esc(P.err)+'</span>';else if(P.bc)$('pvt').textContent='Barcode: '+P.bc;return}
+ LAST={best:P.best,bc:P.bc};showRes();
+ if(scroll&&P.bri==null)$('rc').scrollIntoView({behavior:'smooth',block:'start'})}
+async function photos(fs){fs=[...(fs||[])].filter(Boolean);if(!fs.length)return;
+ for(const P of PHS)try{URL.revokeObjectURL(P.url)}catch(e){}
+ const run=Symbol();photos.run=run;$('q').value='';
+ PHS=fs.map(f=>({f,url:URL.createObjectURL(f),st:'wait'}));PSEL=0;showPh(0,false);
+ for(let i=0;i<PHS.length;i++){if(photos.run!==run)return;const P=PHS[i];P.st='run';await analyze(P);P.st='done';if(photos.run!==run)return;
+  if(i===PSEL)showPh(i,i===0);else drawStrip()}}
+function photo(f){return photos(f?[f]:[])}
+$('pstrip').addEventListener('click',e=>{const b=e.target.closest('.pth');if(b)showPh(+b.dataset.i,true)});
+let LAST=null;
+function showRes(){if(!LAST)return;const {best,bc}=LAST;
+ const all=[...best.keys()].sort((a,b)=>best.get(b)-best.get(a));
+ let ord=all,note='Tap the product that looks the same.',h='Closest matches';
+ if(fOn()){facets();const fl=all.filter(k=>fPass(PR.get(k)));
+  if(fl.length){ord=fl;h='Closest matches (filtered)'}
+  else note='No product in the library matches the selected filters — showing all matches. Tap the product that looks the same.'}
+ ord=ord.slice(0,16);if(!ord.length){$('pvt').textContent=(bc?'Barcode: '+bc+' · ':'')+'The picture library is empty — no products to match yet.';$('rc').hidden=true;return}const p0=PR.get(ord[0]);
+ $('pvt').innerHTML=esc((bc?'Barcode: '+bc+' · ':'')+'Top match: '+p0.s+' · '+p0.c)+` <button type="button" class="cp" title="Copy style code" data-cp="${esc(p0.s)}">⧉ Copy</button>`;
+ window.__last=ord.map(k=>[PR.get(k).s,PR.get(k).c,best.get(k),PR.get(k).g]);
+ showGrid(ord,best,h,note)}
+
+// ---------- filter dropdowns ----------
+const GENS=['MENS','WOMENS','BOYS','GIRLS','NEWBORN'];
+const MKW=['T-SHIRT','POLO','PANJABI','KURTA','KURTI','FOTUA','BLAZER','WAIST COAT','JACKET','HOODIE','PULLOVER','SWEAT SHIRT','CARDIGAN','SHIRT','TROUSER','JOGGER','SHORTS','SHORT PANT','PAJAMA','PALAZZO','LEGGINGS','PANT','3PCS','2PCS','FROCK','PARTY DRESS','DRESS','TOPS','TOP','SKIRT','SAREE','SHAWL','SCARF','MUFFLER','SANDAL','SNEAKER','LOAFER','BOOT','SHOE','SLIPPER','BAG','WALLET','BELT','BRACELET','EARRING','NECKLACE','RING','PENDANT','CHURI','HAIR','SUNGLASS','WATCH','CAP','TIE','MASK','NIMA','BODYSUIT','SET','SUIT'];
+function masterOf(g){g=g||'';for(const k of MKW)if(g.includes(k))return k;const w=g.split(' ');return w.length>1?w[w.length-1]:(g||'OTHER')}
+const F={gen:new Set(),mc:new Set(),cat:new Set(),col:new Set()};
+const FD=[['gen','Gender'],['mc','Master category'],['cat','Product category'],['col','Colour']];
+let FSIG='',FOPT=null;
+function facets(){const sig=PR.size+'|'+(DB?DB.recs.length:0);if(sig===FSIG)return;FSIG=sig;
+ const CM=new Map(),CG=new Map(),SC=new Map();
+ if(DB)for(const r of DB.recs){if(r[5]){if(r[10]&&!CM.has(r[5]))CM.set(r[5],r[10]);if(r[4]&&!CG.has(r[5]))CG.set(r[5],r[4])}}
+ const o={gen:new Map(),mc:new Map(),cat:new Map(),col:new Map()},inc=(m,v)=>{if(v)m.set(v,(m.get(v)||0)+1)};
+ for(const p of PR.values()){const g=p.g||'';const g0=g.split(' ')[0];
+  p.fg=CG.get(g)||(GENS.includes(g0)?g0:g0==='MEN'?'MENS':'OTHERS');p.fm=CM.get(g)||masterOf(g);p.fc=g||'OTHER';p.fl=p.c||'N/A';
+  inc(o.gen,p.fg);inc(o.mc,p.fm);inc(o.cat,p.fc);inc(o.col,p.fl)}
+ if(DB)for(const r of DB.recs){if(r[4]&&!o.gen.has(r[4]))o.gen.set(r[4],0);if(r[10]&&!o.mc.has(r[10]))o.mc.set(r[10],0);if(r[5]&&!o.cat.has(r[5]))o.cat.set(r[5],0);if(r[2]&&!o.col.has(r[2]))o.col.set(r[2],0)}
+ FOPT=o}
+const fval=(p,k)=>k==='gen'?p.fg:k==='mc'?p.fm:k==='cat'?p.fc:p.fl;
+function fOn(){return FD.some(([k])=>F[k].size)}
+function fPass(p,skip){for(const [k] of FD){if(k===skip||!F[k].size)continue;if(!F[k].has(fval(p,k)))return false}return true}
+function optsFor(k){facets();const m=new Map();for(const v of FOPT[k].keys())m.set(v,0);
+ for(const p of PR.values())if(fPass(p,k)){const v=fval(p,k);m.set(v,(m.get(v)||0)+1)}
+ const ord=k==='gen'?[...GENS,'UNISEX','OTHERS']:null;
+ return [...m.entries()].filter(([v,n])=>n>0||F[k].has(v)).sort((a,b)=>ord?((ord.indexOf(a[0])+99)%99)-((ord.indexOf(b[0])+99)%99)||a[0].localeCompare(b[0]):a[0].localeCompare(b[0]))}
+function fRender(){
+ $('fgrid').innerHTML=FD.map(([k,l])=>{const s=[...F[k]];return `<div class="ms${s.length?' on':''}" data-k="${k}"><label>${l}</label><button type="button" class="msb" aria-haspopup="listbox">${s.length?esc(s.length===1?s[0]:s.length+' selected'):'All'}</button><div class="chips">${s.map(v=>`<span class="chip">${esc(v)}<button type="button" data-v="${esc(v)}" aria-label="Remove ${esc(v)}">×</button></span>`).join('')}</div></div>`}).join('');
+ $('fclr').hidden=!fOn()}
+let OPEN=null;
+function openMS(k){closeMS();const box=$('fgrid').querySelector(`.ms[data-k="${k}"]`);if(!box)return;OPEN=k;
+ const pn=document.createElement('div');pn.className='msp';pn.innerHTML=`<input type="search" placeholder="Search…" aria-label="Search"><div class="msl" role="listbox"></div><div class="msa"><button type="button" data-a="clr">Clear</button><button type="button" class="ok" data-a="ok">Done</button></div>`;
+ box.appendChild(pn);const list=pn.querySelector('.msl'),q=pn.querySelector('input');const all=optsFor(k);
+ const draw=()=>{const s=up(q.value);const vis=s?all.filter(([v])=>v.includes(s)):all;const allOn=vis.length&&vis.every(([v])=>F[k].has(v));
+  list.innerHTML=(vis.length?`<label class="all"><input type="checkbox" data-all="1"${allOn?' checked':''}>${s?'Select all shown':'Select all'} (${vis.length})</label>`:'<p class="hint">Nothing found</p>')+vis.slice(0,600).map(([v,n])=>`<label><input type="checkbox" data-v="${esc(v)}"${F[k].has(v)?' checked':''}>${esc(v)}<small>${n||''}</small></label>`).join('')+(vis.length>600?'<p class="hint">Type to search more…</p>':'');
+  list._vis=vis};
+ draw();q.addEventListener('input',draw);
+ list.addEventListener('change',e=>{const c=e.target;if(c.dataset.all){for(const [v] of list._vis)c.checked?F[k].add(v):F[k].delete(v)}else if(c.dataset.v!=null){c.checked?F[k].add(c.dataset.v):F[k].delete(c.dataset.v)}draw();fChanged(false)});
+ pn.querySelector('.msa').addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='clr'){F[k].clear();draw();fChanged(false)}if(a==='ok')closeMS()});
+ if(matchMedia('(min-width:640px)').matches)q.focus()}
+function closeMS(){const pn=document.querySelector('.msp');if(pn)pn.remove();if(OPEN){OPEN=null;fRender()}}
+function fChanged(re=true){const b=$('fgrid').querySelector(`.ms[data-k="${OPEN}"]`);if(b){const s=[...F[OPEN]];b.classList.toggle('on',!!s.length);b.querySelector('.msb').textContent=s.length?(s.length===1?s[0]:s.length+' selected'):'All'}
+ $('fclr').hidden=!fOn();if(re)fRender();clearTimeout(fct);fct=setTimeout(showRes,200)}
+let fct;
+$('fgrid').addEventListener('click',e=>{const x=e.target.closest('.chip button');if(x){const k=x.closest('.ms').dataset.k;F[k].delete(x.dataset.v);closeMS();fRender();showRes();return}
+ const b=e.target.closest('.msb');if(b){const k=b.closest('.ms').dataset.k;if(OPEN===k)closeMS();else openMS(k)}});
+document.addEventListener('click',e=>{if(OPEN&&!e.target.closest('.ms'))closeMS()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN)closeMS()});
+$('fclr').addEventListener('click',()=>{for(const [k] of FD)F[k].clear();closeMS();fRender();showRes()});
+fRender();
+function pct(s){return Math.max(1,Math.min(99,Math.round((s-.25)/.5*100)))}
+function showGrid(keys,sc,h,hint){
+ $('rh').textContent=h;$('rhint').textContent=hint;$('rc').hidden=false;
+ $('grid').innerHTML=keys.map((k,n)=>{const p=PR.get(k);return `<button type="button" class="it${n===0&&sc?' top':''}" data-k="${esc(k)}"><img class="im" alt=""><span class="tx">${sc?`<span class="m${pct(sc.get(k))<60?' lo':''}">${pct(sc.get(k))}% match</span>`:''}${p.sh.some(d=>!d.adm)?'<span class="src">Outlet photos</span>':''}<b>${esc(p.s)}</b><span class="cp" role="button" tabindex="0" title="Copy style code" data-cp="${esc(p.s)}">⧉ Copy</span><span>${esc(p.c)}</span><span>${esc(p.g)}</span>${STOCK(p)}</span></button>`}).join('');
+ $('grid').querySelectorAll('.it').forEach(b=>setImg(b.querySelector('img'),PR.get(b.dataset.k)));
+}
+async function copyTxt(t,el){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}if(!ok){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(e){}a.remove()}if(el){const o=el.dataset.lbl||(el.dataset.lbl=el.textContent);el.textContent=ok?'✓ Copied':'Copy failed';el.classList.toggle('ok',ok);clearTimeout(el._t);el._t=setTimeout(()=>{el.textContent=o;el.classList.remove('ok')},1600)}}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.cp[data-cp]');if(!c)return;e.preventDefault();e.stopPropagation();copyTxt(c.dataset.cp,c)},true);
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('span.cp[data-cp]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();copyTxt(c.dataset.cp,c)}},true);
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)detailKey(b.dataset.k)});
+for(const id of['cam','gal'])$(id).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';photos(fs)});
+
+// ---------- barcode in photo ----------
+let zx=null;
+function loadZX(){return zx||(zx=new Promise((ok,no)=>{if(window.ZXing)return ok(window.ZXing);const s=document.createElement('script');s.src='zxing.min.js';s.onload=()=>ok(window.ZXing);s.onerror=()=>{zx=null;no()};document.head.appendChild(s)}))}
+async function readBarcode(img){
+ try{if('BarcodeDetector' in window){const d=new BarcodeDetector();const r=await d.detect(img);if(r&&r[0])return up(r[0].rawValue)}}catch(e){}
+ try{const Z=await loadZX();const h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);const rd=new Z.BrowserMultiFormatReader(h);const r=rd.decodeFromCanvas(canvasOf(img,1,1600));if(r)return up(r.getText())}catch(e){}
+ return null;
+}
+
+
+// ---------- picture-wise sales report ----------
+let SR=null; // {outlet,rows:[{d,bc,s,c,g,mrp,sq,rq,amt}],min,max}
+const LIBS={};function libjs(u){return LIBS[u]||(LIBS[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete LIBS[u];no(new Error('Could not load a helper file — check the internet connection.'))};document.head.appendChild(s)}))}
+const GSET=new Set(['MENS','WOMENS','BOYS','GIRLS','KIDS','UNISEX','OTHERS','INFANT','NEWBORN','MEN','WOMEN','LADIES','GENTS']);
+const MON={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+const p2=n=>String(n).padStart(2,'0');
+function pDate(v){if(v==null||v==='')return null;
+ if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+p2(v.getMonth()+1)+'-'+p2(v.getDate());
+ if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())}
+ const s=up(v);let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+p2(m[2])+'-'+p2(m[3]);
+ if(m=s.match(/^(\d{1,2})[-\/. ]([A-Z]{3})[A-Z]*[-\/. ,]+(\d{2,4})/))return (m[3].length==2?'20'+m[3]:m[3])+'-'+p2(MON[m[2]]||1)+'-'+p2(m[1]);
+ if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))return (m[3].length==2?'20'+m[3]:m[3])+'-'+p2(m[2])+'-'+p2(m[1]);
+ return null}
+const nm=v=>{const n=typeof v==='number'?v:parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+function parseSales(aoa){
+ let h=-1;for(let i=0;i<Math.min(40,aoa.length);i++){const r=(aoa[i]||[]).map(up);if(r.some(x=>/^STYLE( NAME| CODE)?$|^STYLE_CODE$/.test(x))&&r.some(x=>/^(SQTY|SALE QTY|SALES QTY|QTY|QUANTITY)$/.test(x))){h=i;break}}
+ if(h<0)throw new Error('This does not look like a sales details report (Style + SQTY columns not found).');
+ const H=aoa[h].map(up),ix=(...n)=>{for(const x of n){const i=H.indexOf(x);if(i>=0)return i}return -1};
+ const c={d:ix('INVOICE DATE','DATE','SALE DATE','SALES DATE'),inv:ix('INVOICE NUMBER','INVOICE NO','INVOICE NO.','INVOICE'),bc:ix('BARCODE'),st:ix('STYLE NAME','STYLE CODE','STYLE_CODE','STYLE'),
+  co:ix('COLOUR','COLOR','COLOR NAME','COLOUR NAME'),ca:ix('CATEGORY','CATEGORY NAME'),mc:ix('MASTER CATEGORY','MASTER CATEGORY NAME'),sq:ix('SQTY','SALE QTY','SALES QTY','QTY','QUANTITY'),rq:ix('RQTY','RETURN QTY'),
+  ex:H.findIndex(x=>x.startsWith('EXG')),mrp:ix('MRP','UNIT PRICE','PRICE','RATE'),amt:ix('NET AMOUNT','NET SALE','NET SALES','NET VALUE','NET AMT','TOTAL AMOUNT','SALE AMOUNT','SALES AMOUNT','SALE VALUE','AMOUNT','TOTAL')};
+ const body=aoa.slice(h+1);
+ let gi=-1,bst=0;for(const j of [ix('GENDER'),ix('LABEL')]){if(j<0)continue;let n=0;for(let k=0;k<Math.min(body.length,2000);k++)if(GSET.has(up((body[k]||[])[j])))n++;if(n>bst){bst=n;gi=j}}
+ let outlet='';for(let i=0;i<h;i++){for(const v of(aoa[i]||[])){const s=up(v);if(s&&!/LIMITED|REPORT|SAILOR|DATE|FROM|^\d/.test(s)&&s.length<30){outlet=s;break}}if(outlet)break}
+ const rows=[],seen=new Set();let dup=0;
+ for(const r of body){if(!r)continue;const s=up(r[c.st]);if(!s||/TOTAL/.test(s))continue;
+  const bc=c.bc>=0?up(r[c.bc]):'';
+  if(c.inv>=0&&bc){const k=up(r[c.inv])+'|'+bc;if(seen.has(k)){dup++;continue}seen.add(k)}
+  const sq=nm(r[c.sq]),rq=(c.rq>=0?nm(r[c.rq]):0)+(c.ex>=0?nm(r[c.ex]):0);if(!sq&&!rq)continue;
+  let gen=gi>=0?up(r[gi]):'';let co=c.co>=0?up(r[c.co]):'';let g=c.ca>=0?up(r[c.ca]):'';let mc=c.mc>=0?up(r[c.mc]):'';let mrp=c.mrp>=0?nm(r[c.mrp]):0;
+  if(bc&&DB){const ri=findBarcode(bc);if(ri!=null){const x=DB.recs[ri];if(!gen)gen=x[4];if(!co)co=x[2];if(!g)g=x[5];if(!mc)mc=x[10]||'';if(!mrp)mrp=x[9]}}
+  if(!g){const ks=BYSTYLE.get(s);if(ks&&ks.length)g=PR.get(ks[0]).g}if(!g)g='OTHERS';if(!mc)mc=masterOf(g);
+  if(co==='N/A')co='';
+  const amt=c.amt>=0?nm(r[c.amt]):mrp*(sq-rq);
+  rows.push({d:c.d>=0?pDate(r[c.d]):null,s,c:co,g,mrp,sq,rq,amt,gen,dv:normDv(gen,g),mc})}
+ if(!rows.length)throw new Error('No sales rows found in this file.');
+ const ds=rows.map(r=>r.d).filter(Boolean).sort();
+ return{outlet,rows,min:ds[0]||'',max:ds[ds.length-1]||'',hasCol:c.co>=0,hasAmt:c.amt>=0,dup}}
+$('sfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('srmsg');m.className='hint';m.textContent='Reading '+f.name+'…';
+ try{if(!window.XLSX)throw new Error('Excel reader is still loading — try again in a moment.');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array',dense:true,cellStyles:false});let I=null,err=null;
+  for(const n of wb.SheetNames){try{I=parseSales(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));break}catch(x){err=x}}
+  if(!I)throw err||new Error('No data found');
+  SR=I;$('rfrom').value=I.min;$('rto').value=I.max;for(const id of['rfrom','rto']){$(id).min=I.min;$(id).max=I.max}
+  $('sdt').textContent='✓ '+(I.outlet||f.name)+' — tap to change';$('sropt').hidden=false;for(const k in RF)RF[k].clear();rfRender();
+  m.textContent=(!I.hasCol&&!DB?'Tip: this report has no colour column — upload the stock report below to show colour-wise pictures. ':'');
+  renderRpt()}catch(x){console.error(x);m.className='hint err';m.textContent=x.message||String(x)}});
+
+// ---------- report filters: Gender → Master category → Category (cascading multi-select) ----------
+const RF={dv:new Set(),mc:new Set(),g:new Set()};const RFD=[['dv','Gender'],['mc','Master category'],['g','Category']];
+function rfPass(r,skip){for(const [k] of RFD){if(k===skip||!RF[k].size)continue;if(!RF[k].has(r[k]))return false}return true}
+function rfOpts(k){const m=new Map();if(!SR)return [];const f=$('rfrom').value,to=$('rto').value;
+ for(const r of SR.rows){if(r.d&&((f&&r.d<f)||(to&&r.d>to)))continue;
+  // a list depends only on the lists to its left (Gender → Master → Category)
+  let ok=true;for(const [kk] of RFD){if(kk===k)break;if(RF[kk].size&&!RF[kk].has(r[kk])){ok=false;break}}if(!ok)continue;
+  m.set(r[k],(m.get(r[k])||0)+(r.sq-r.rq))}
+ for(const v of RF[k])if(!m.has(v))m.set(v,0);
+ return [...m.entries()].sort(k==='dv'?(a,b)=>dvo(a[0])-dvo(b[0])||a[0].localeCompare(b[0]):(a,b)=>a[0].localeCompare(b[0]))}
+let ROPEN=null;
+const rfLab=k=>{const s=[...RF[k]];return s.length?(s.length===1?s[0]:s.length+' selected'):'All'};
+function rfRender(){$('rfg').innerHTML=RFD.map(([k,l])=>`<div class="ms fld${RF[k].size?' on':''}" data-k="${k}"><label>${l}</label><button type="button" class="msb">${esc(rfLab(k))}</button></div>`).join('')}
+function rfPrune(){// drop selections that no longer fit the lists to their left
+ for(const [k] of RFD.slice(1)){const ok=new Set(rfOpts(k).filter(x=>x[1]!==0||true).map(x=>x[0]));const live=new Set();const f=$('rfrom').value,to=$('rto').value;
+  for(const r of SR.rows){let y=true;for(const [kk] of RFD){if(kk===k)break;if(RF[kk].size&&!RF[kk].has(r[kk])){y=false;break}}if(y)live.add(r[k])}
+  for(const v of [...RF[k]])if(!live.has(v))RF[k].delete(v)}}
+function rfOpen(k){rfClose();const box=$('rfg').querySelector(`.ms[data-k="${k}"]`);if(!box)return;ROPEN=k;
+ const pn=document.createElement('div');pn.className='msp';pn.innerHTML=`<input type="search" placeholder="Search…" aria-label="Search"><div class="msl"></div><div class="msa"><button type="button" data-a="clr">Clear</button><button type="button" class="ok" data-a="ok">Done</button></div>`;
+ box.appendChild(pn);const list=pn.querySelector('.msl'),q=pn.querySelector('input');const all=rfOpts(k);
+ const draw=()=>{const s=up(q.value);const vis=s?all.filter(([v])=>v.includes(s)):all;const allOn=vis.length&&vis.every(([v])=>RF[k].has(v));
+  list.innerHTML=(vis.length?`<label class="all"><input type="checkbox" data-all="1"${allOn?' checked':''}>${s?'Select all shown':'Select all'} (${vis.length})</label>`:'<p class="hint">Nothing found</p>')+vis.map(([v,n])=>`<label><input type="checkbox" data-v="${esc(v)}"${RF[k].has(v)?' checked':''}>${esc(v)}<small>${n?bn(n):''}</small></label>`).join('');list._vis=vis};
+ draw();q.addEventListener('input',draw);
+ const upd=()=>{rfPrune();box.classList.toggle('on',!!RF[k].size);box.querySelector('.msb').textContent=rfLab(k);for(const [kk] of RFD)if(kk!==k){const b2=$('rfg').querySelector(`.ms[data-k="${kk}"]`);b2.classList.toggle('on',!!RF[kk].size);b2.querySelector('.msb').textContent=rfLab(kk)}clearTimeout(rft);rft=setTimeout(()=>{RSHOW=300;renderRpt()},250)};
+ list.addEventListener('change',e=>{const c=e.target;if(c.dataset.all){for(const [v] of list._vis)c.checked?RF[k].add(v):RF[k].delete(v)}else if(c.dataset.v!=null){c.checked?RF[k].add(c.dataset.v):RF[k].delete(c.dataset.v)}draw();upd()});
+ pn.querySelector('.msa').addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='clr'){RF[k].clear();draw();upd()}if(a==='ok')rfClose()});
+ if(matchMedia('(min-width:640px)').matches)q.focus()}
+let rft;
+function rfClose(){const pn=$('rfg').querySelector('.msp');if(pn)pn.remove();if(ROPEN){ROPEN=null;rfRender()}}
+$('rfg').addEventListener('click',e=>{const b=e.target.closest('.msb');if(b){const k=b.closest('.ms').dataset.k;if(ROPEN===k)rfClose();else rfOpen(k)}});
+document.addEventListener('click',e=>{if(ROPEN&&!e.target.closest('#rfg .ms'))rfClose()});
+rfRender();
+let RPT=null;
+function rptData(){const f=$('rfrom').value,to=$('rto').value,grp=$('rgrp').value,q=up($('rq').value);const M=new Map();
+ for(const r of SR.rows){if(r.d&&((f&&r.d<f)||(to&&r.d>to)))continue;if(!rfPass(r))continue;
+  const k=grp==='s'?r.s:KEY(r.s,r.c);let a=M.get(k);if(!a)M.set(k,a={s:r.s,c:grp==='s'?'':r.c,cs:new Set(),g:r.g,dv:r.dv,mrp:r.mrp,sq:0,rq:0,amt:0});
+  a.sq+=r.sq;a.rq+=r.rq;a.amt+=r.amt;if(r.c)a.cs.add(r.c);if(!a.g&&r.g)a.g=r.g;if(!a.dv&&r.gen)a.dv=r.gen;if(!a.mrp&&r.mrp)a.mrp=r.mrp}
+ let L=[...M.values()];for(const a of L){a.nq=a.sq-a.rq;
+  let p=a.c?PR.get(KEY(a.s,a.c)):null;if(!p){const ks=BYSTYLE.get(a.s)||[];const k2=ks.find(k=>!a.c||k.split('|')[1].includes(ncol(a.c))||ncol(a.c).includes(k.split('|')[1]));p=PR.get(k2||ks[0])}
+  a.p=p||null;if(!a.g&&p)a.g=p.g;if(!a.g)a.g='OTHERS';if(grp==='s')a.c=[...a.cs].join(', ');a.dv=a.dv||normDv('',a.g)}
+ if(q)L=L.filter(a=>(a.s+' '+a.c+' '+a.g).includes(q));
+ const so=$('rsort').value;const CT=new Map();for(const a of L){const k=a.dv+'|'+a.g;CT.set(k,(CT.get(k)||0)+a.nq)}const ct=a=>CT.get(a.dv+'|'+a.g);
+ L.sort(so==='dc'?(x,y)=>dvo(x.dv)-dvo(y.dv)||x.dv.localeCompare(y.dv)||ct(y)-ct(x)||x.g.localeCompare(y.g)||y.nq-x.nq||y.amt-x.amt:so==='a'?(x,y)=>y.amt-x.amt:so==='s'?(x,y)=>x.s.localeCompare(y.s)||x.c.localeCompare(y.c):so==='g'?(x,y)=>x.g.localeCompare(y.g)||y.nq-x.nq:(x,y)=>y.nq-x.nq||y.amt-x.amt);
+ const T={sq:0,rq:0,nq:0,amt:0};for(const a of L){T.sq+=a.sq;T.rq+=a.rq;T.nq+=a.nq;T.amt+=a.amt}
+ // division / category summary
+ const S=new Map();for(const a of L){const k=a.dv+'|'+a.g;let s=S.get(k);if(!s)S.set(k,s={dv:a.dv,g:a.g,n:0,sq:0,rq:0,nq:0,amt:0});s.n++;s.sq+=a.sq;s.rq+=a.rq;s.nq+=a.nq;s.amt+=a.amt}
+ const SL=[...S.values()].sort((x,y)=>dvo(x.dv)-dvo(y.dv)||x.dv.localeCompare(y.dv)||y.nq-x.nq||x.g.localeCompare(y.g));
+ const DV=new Map();for(const s of SL){let d=DV.get(s.dv);if(!d)DV.set(s.dv,d={dv:s.dv,n:0,sq:0,rq:0,nq:0,amt:0,cats:0});d.n+=s.n;d.sq+=s.sq;d.rq+=s.rq;d.nq+=s.nq;d.amt+=s.amt;d.cats++}
+ // lines: products, with division / category header rows when grouped
+ const lines=[];if(so==='dc'){let dv=null,g=null;L.forEach((a,i)=>{if(a.dv!==dv){dv=a.dv;g=null;lines.push({t:'d',x:DV.get(dv)})}if(a.g!==g){g=a.g;lines.push({t:'c',x:S.get(a.dv+'|'+a.g)})}lines.push({t:'p',a,i})})}
+ else L.forEach((a,i)=>lines.push({t:'p',a,i}));
+ return{L,T,f,to,SL,DV,lines}}
+const DVO=['MENS','WOMENS','BOYS','GIRLS','NEWBORN','KIDS','UNISEX'];
+const dvo=d=>{const i=DVO.indexOf(d);return i<0?99:i};
+function normDv(d,g){d=up(d);const m={MEN:'MENS',GENTS:'MENS',WOMEN:'WOMENS',LADIES:'WOMENS',INFANT:'NEWBORN',BABY:'NEWBORN'};d=m[d]||d;
+ if(!d||!GSET.has(d)){const g0=up(g).split(' ')[0];d=m[g0]||(GSET.has(g0)?g0:'OTHERS')}return d}
+const fd=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return dd+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+y};
+const rttl=()=>'Picture-wise Sales Report'+(SR.outlet?' — '+SR.outlet:'');
+const rsub=R=>[(R.f||R.to?fd(R.f)+(R.to&&R.to!==R.f?' to '+fd(R.to):''):''),...RFD.filter(([k])=>RF[k].size).map(([k,l])=>l+': '+[...RF[k]].join(', '))].filter(Boolean).join('  ·  ');
+let RSHOW=300;
+function renderRpt(){if(!SR)return;const R=rptData();RPT=R;$('rpt').hidden=false;
+ $('rtt').textContent=rttl();$('rsub').textContent=rsub(R);
+ $('rkpi').innerHTML=`<div><small>Products</small><b>${bn(R.L.length)}</b></div><div><small>Sold</small><b>${bn(R.T.sq)}</b></div><div><small>Net qty</small><b>${bn(R.T.nq)}</b></div><div><small>Amount</small><b>${tk(R.T.amt)}</b></div>`;
+ const rows=R.L;const vis=R.lines.filter(l=>l.t!=='p'||l.i<RSHOW);
+ $('rsum').innerHTML=sumHtml(R);
+ $('rtb').innerHTML=vis.map(l=>{if(l.t==='d')return `<tr class="gd"><td colspan="5">${esc(l.x.dv)} <small>· ${l.x.cats} categories · ${bn(l.x.n)} products</small></td><td class="n">${bn(l.x.sq)}</td><td class="n">${l.x.rq?bn(l.x.rq):''}</td><td class="n">${bn(l.x.nq)}</td><td class="n">${bn(Math.round(l.x.amt))}</td></tr>`;
+  if(l.t==='c')return `<tr class="gc"><td></td><td colspan="4">${esc(l.x.g)} <small>· ${bn(l.x.n)} products</small></td><td class="n">${bn(l.x.sq)}</td><td class="n">${l.x.rq?bn(l.x.rq):''}</td><td class="n">${bn(l.x.nq)}</td><td class="n">${bn(Math.round(l.x.amt))}</td></tr>`;
+  const a=l.a,i=l.i;return `<tr class="pp${i%2?' pz':''}"><td><b>${i+1}</b></td><td><img alt="" data-i="${i}"></td><td><b>${esc(a.s)}</b>${esc(a.c)}</td><td>${esc(a.g)}</td><td class="n">${a.mrp?bn(a.mrp):''}</td><td class="n">${bn(a.sq)}</td><td class="n">${a.rq?bn(a.rq):''}</td><td class="n"><b>${bn(a.nq)}</b></td><td class="n">${bn(Math.round(a.amt))}</td></tr>`}).join('');
+ $('rtf').innerHTML=`<tr><td colspan="5">Total</td><td class="n">${bn(R.T.sq)}</td><td class="n">${bn(R.T.rq)}</td><td class="n">${bn(R.T.nq)}</td><td class="n">${bn(Math.round(R.T.amt))}</td></tr>`;
+ $('rmore').innerHTML=R.L.length>RSHOW?`Showing ${RSHOW} of ${bn(R.L.length)} on screen (Excel / PDF include all). <button type="button" class="lnk" id="rall">Show all</button>`:'';
+ const imgs=$('rtb').querySelectorAll('img[data-i]');const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);const a=rows[+e.target.dataset.i];if(a.p)setImg(e.target,a.p)}},{rootMargin:'400px'});imgs.forEach(i=>io.observe(i))}
+function sumHtml(R){if(!R.SL.length)return '';const sh0=v=>R.T.amt?(v/R.T.amt*100).toFixed(1)+'%':'';
+ let h='<h3 class="rdh">Gender summary</h3><table class="rt rs rg"><thead><tr><th>Gender</th><th class="n">Categories</th><th class="n">Products</th><th class="n">Sold</th><th class="n">Return</th><th class="n">Net qty</th><th class="n">Amount</th><th class="n">Share</th></tr></thead><tbody>'+
+  [...R.DV.values()].map(d=>`<tr><td><b>${esc(d.dv)}</b></td><td class="n">${d.cats}</td><td class="n">${bn(d.n)}</td><td class="n">${bn(d.sq)}</td><td class="n">${d.rq?bn(d.rq):''}</td><td class="n"><b>${bn(d.nq)}</b></td><td class="n">${bn(Math.round(d.amt))}</td><td class="n">${sh0(d.amt)}</td></tr>`).join('')+
+  `</tbody><tfoot><tr><td>Total</td><td class="n">${R.SL.length}</td><td class="n">${bn(R.L.length)}</td><td class="n">${bn(R.T.sq)}</td><td class="n">${bn(R.T.rq)}</td><td class="n">${bn(R.T.nq)}</td><td class="n">${bn(Math.round(R.T.amt))}</td><td class="n">100%</td></tr></tfoot></table><h3 class="rdh" style="margin-top:14px">Gender &amp; category</h3>`;
+ h+='<table class="rt rs"><thead><tr><th>Gender / Category</th><th class="n">Products</th><th class="n">Sold</th><th class="n">Return</th><th class="n">Net qty</th><th class="n">Amount</th><th class="n">Share</th></tr></thead><tbody>';
+ const sh=v=>R.T.amt?(v/R.T.amt*100).toFixed(1)+'%':'';
+ for(const d of R.DV.values()){h+=`<tr class="gd"><td>${esc(d.dv)}</td><td class="n">${bn(d.n)}</td><td class="n">${bn(d.sq)}</td><td class="n">${d.rq?bn(d.rq):''}</td><td class="n">${bn(d.nq)}</td><td class="n">${bn(Math.round(d.amt))}</td><td class="n">${sh(d.amt)}</td></tr>`;
+  for(const s of R.SL)if(s.dv===d.dv)h+=`<tr><td style="padding-left:16px">${esc(s.g)}</td><td class="n">${bn(s.n)}</td><td class="n">${bn(s.sq)}</td><td class="n">${s.rq?bn(s.rq):''}</td><td class="n">${bn(s.nq)}</td><td class="n">${bn(Math.round(s.amt))}</td><td class="n">${sh(s.amt)}</td></tr>`}
+ return h+`</tbody><tfoot><tr><td>Total</td><td class="n">${bn(R.L.length)}</td><td class="n">${bn(R.T.sq)}</td><td class="n">${bn(R.T.rq)}</td><td class="n">${bn(R.T.nq)}</td><td class="n">${bn(Math.round(R.T.amt))}</td><td class="n">100%</td></tr></tfoot></table>`}
+$('rtb').addEventListener('click',e=>{const im=e.target.closest('img');if(!im||!im.src)return;const o=document.createElement('div');o.className='zov';o.innerHTML='<b aria-hidden="true">×</b><img alt="">';o.querySelector('img').src=im.src;o.addEventListener('click',()=>o.remove());document.body.appendChild(o)});
+$('rmore').addEventListener('click',e=>{if(e.target.id==='rall'){RSHOW=1e9;renderRpt()}});
+for(const id of['rfrom','rto','rgrp','rsort'])$(id).addEventListener('change',()=>{RSHOW=300;renderRpt()});
+let rqt;$('rq').addEventListener('input',()=>{clearTimeout(rqt);rqt=setTimeout(()=>{RSHOW=300;renderRpt()},300)});
+async function imgData(p,w=180,h=201){if(!p)return null;try{const u=await pimg(p,true);if(!u)return null;const im=new Image();im.crossOrigin='anonymous';im.src=u;await im.decode();const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);const s=Math.min(w/im.naturalWidth,h/im.naturalHeight);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;x.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL('image/jpeg',.82)}catch(e){return null}}
+async function allImgs(L,msg){const out=new Array(L.length);let n=0;const q=[...L.keys()];await Promise.all(Array.from({length:6},async()=>{while(q.length){const i=q.shift();out[i]=await imgData(L[i].p);if(++n%25===0)msg.textContent='Preparing pictures '+n+' / '+L.length+'…'}}));return out}
+let DLS;async function dl(blob,name){if(DLS===undefined){try{DLS=window.claude?await claude.use('downloads'):null}catch(e){DLS=null}}
+ if(DLS){await DLS.save({filename:name,data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+const fname=ext=>('Picture Sales Report'+(SR.outlet?' '+SR.outlet:'')+(RPT.f?' '+RPT.f:'')+(RPT.to&&RPT.to!==RPT.f?' to '+RPT.to:'')).replace(/[^\w\- ]+/g,'')+'.'+ext;
+$('rxl').addEventListener('click',async()=>{if(!RPT)return;const m=$('rxmsg'),b=$('rxl');b.disabled=true;m.className='hint';
+ try{m.textContent='Loading Excel maker…';await libjs('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+  const R=RPT,L=R.L,im=await allImgs(L,m);m.textContent='Building Excel…';
+  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sales report',{views:[{state:'frozen',ySplit:4}]});
+  ws.columns=[{width:6},{width:17},{width:26},{width:18},{width:28},{width:10},{width:9},{width:9},{width:10},{width:13}];
+  ws.mergeCells('A1:J1');ws.getCell('A1').value=rttl();ws.getCell('A1').font={bold:true,size:14,color:{argb:'FF0F2742'}};
+  ws.mergeCells('A2:J2');ws.getCell('A2').value=rsub(R);
+  const hr=ws.getRow(4);hr.values=['SL','Picture','Style code','Colour','Category','MRP','Sold','Return','Net qty','Amount'];hr.font={bold:true,color:{argb:'FFFFFFFF'}};hr.eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0F2742'}};c.alignment={vertical:'middle',horizontal:'center'}});
+  const fillR=(r,argb)=>{for(let c=1;c<=10;c++)r.getCell(c).fill={type:'pattern',pattern:'solid',fgColor:{argb}}};
+  let rn=5;for(const l of R.lines){const r=ws.getRow(rn);
+   if(l.t==='d'){r.values=['',l.x.dv,'','','',null,l.x.sq,l.x.rq,l.x.nq,Math.round(l.x.amt)];r.font={bold:true,color:{argb:'FF0F2742'}};fillR(r,'FFE9EFF7');r.height=20}
+   else if(l.t==='c'){r.values=['','',l.x.g,'','',null,l.x.sq,l.x.rq,l.x.nq,Math.round(l.x.amt)];r.font={bold:true};fillR(r,'FFFBF6E6');r.height=18}
+   else{const a=l.a,i=l.i;r.values=[i+1,'',a.s,a.c,a.g,a.mrp||null,a.sq,a.rq,a.nq,Math.round(a.amt)];r.height=88;r.alignment={vertical:'middle',wrapText:true};if(i%2)fillR(r,'FFEEF3FA');
+    if(im[i]){const id=wb.addImage({base64:im[i],extension:'jpeg'});ws.addImage(id,{tl:{col:1.1,row:rn-1+0.06},ext:{width:100,height:112}})}}
+   rn++}
+  const tr=ws.getRow(rn);tr.values=['','','Total','','','',R.T.sq,R.T.rq,R.T.nq,Math.round(R.T.amt)];tr.font={bold:true};
+  for(const col of [6,7,8,9,10])ws.getColumn(col).numFmt='#,##0';
+  ws.getRow(rn+2).values=['Developed by Rangpur Team'];ws.getRow(rn+2).font={italic:true,color:{argb:'FF888888'}};
+  const s2=wb.addWorksheet('Gender & category',{views:[{state:'frozen',ySplit:4}]});s2.columns=[{width:14},{width:34},{width:11},{width:10},{width:10},{width:10},{width:14},{width:9}];
+  s2.mergeCells('A1:H1');s2.getCell('A1').value=rttl()+' — Gender & category summary';s2.getCell('A1').font={bold:true,size:14,color:{argb:'FF0F2742'}};s2.getCell('A2').value=rsub(R);
+  const h2=s2.getRow(4);h2.values=['Gender','Category','Products','Sold','Return','Net qty','Amount','Share %'];h2.font={bold:true,color:{argb:'FFFFFFFF'}};h2.eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0F2742'}}});
+  let r2=5;const shr=v=>R.T.amt?Math.round(v/R.T.amt*1000)/10:0;
+  h2.values=['Gender','Categories','Products','Sold','Return','Net qty','Amount','Share %'];h2.eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0F2742'}}});
+  for(const d of R.DV.values()){const r=s2.getRow(r2++);r.values=[d.dv,d.cats,d.n,d.sq,d.rq,d.nq,Math.round(d.amt),shr(d.amt)];r.font={bold:true}}
+  {const r=s2.getRow(r2++);r.values=['Total',R.SL.length,R.L.length,R.T.sq,R.T.rq,R.T.nq,Math.round(R.T.amt),100];r.font={bold:true};for(let c=1;c<=8;c++)r.getCell(c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE9EFF7'}}}
+  r2++;{const r=s2.getRow(r2++);r.values=['Gender','Category','Products','Sold','Return','Net qty','Amount','Share %'];r.font={bold:true,color:{argb:'FFFFFFFF'}};for(let c=1;c<=8;c++)r.getCell(c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0F2742'}}}
+  for(const d of R.DV.values()){const r=s2.getRow(r2++);r.values=[d.dv,'All '+d.cats+' categories',d.n,d.sq,d.rq,d.nq,Math.round(d.amt),shr(d.amt)];r.font={bold:true,color:{argb:'FF0F2742'}};for(let c=1;c<=8;c++)r.getCell(c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE9EFF7'}};
+   for(const s of R.SL)if(s.dv===d.dv)s2.getRow(r2++).values=[d.dv,s.g,s.n,s.sq,s.rq,s.nq,Math.round(s.amt),shr(s.amt)]}
+  const t2=s2.getRow(r2);t2.values=['Total','',R.L.length,R.T.sq,R.T.rq,R.T.nq,Math.round(R.T.amt),100];t2.font={bold:true};
+  for(const col of [3,4,5,6,7])s2.getColumn(col).numFmt='#,##0';
+  s2.getRow(r2+2).values=['Developed by Rangpur Team'];s2.getRow(r2+2).font={italic:true,color:{argb:'FF888888'}};
+  await dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname('xlsx'));m.textContent='✓ Excel downloaded.'}
+ catch(x){console.error(x);m.className='hint err';m.textContent='Excel failed: '+(x.message||x)}b.disabled=false});
+async function makePdf(b,forPrint){if(!RPT)return;const m=$('rxmsg');b.disabled=true;m.className='hint';
+ try{m.textContent='Loading PDF maker…';await libjs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');await libjs('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+  const R=RPT,L=R.L,im=await allImgs(L,m);m.textContent='Building PDF…';
+  const doc=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const n=v=>Number(v).toLocaleString('en-IN');
+  doc.setFontSize(14);doc.setTextColor(15,39,66);doc.text(rttl(),12,14);doc.setFontSize(9);doc.setTextColor(90);doc.text(rsub(R)+'   ·   Products: '+n(L.length)+'   ·   Net qty: '+n(R.T.nq)+'   ·   Amount: Tk '+n(Math.round(R.T.amt)),12,20);
+  const shp=v=>R.T.amt?(v/R.T.amt*100).toFixed(1)+'%':'';const sb=[],sk=[];
+  for(const d of R.DV.values()){sb.push([d.dv,'',n(d.n),n(d.sq),d.rq?n(d.rq):'',n(d.nq),n(Math.round(d.amt)),shp(d.amt)]);sk.push('d');for(const s of R.SL)if(s.dv===d.dv){sb.push(['',s.g,n(s.n),n(s.sq),s.rq?n(s.rq):'',n(s.nq),n(Math.round(s.amt)),shp(s.amt)]);sk.push('c')}}
+  doc.setFontSize(11);doc.setTextColor(15,39,66);doc.text('Gender summary',12,28);
+  doc.autoTable({startY:31,margin:{left:10,right:10,bottom:14},head:[['Gender','Categories','Products','Sold','Return','Net qty','Amount','Share']],
+   body:[...R.DV.values()].map(d=>[d.dv,d.cats,n(d.n),n(d.sq),d.rq?n(d.rq):'',n(d.nq),n(Math.round(d.amt)),shp(d.amt)]),
+   foot:[['Total',R.SL.length,n(L.length),n(R.T.sq),n(R.T.rq),n(R.T.nq),n(Math.round(R.T.amt)),'100%']],styles:{fontSize:9,cellPadding:1.6},headStyles:{fillColor:[15,39,66]},footStyles:{fillColor:[233,239,247],textColor:20},
+   columnStyles:{0:{fontStyle:'bold'},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right',fontStyle:'bold'},6:{halign:'right'},7:{halign:'right'}},didParseCell:d=>{if(d.section==='foot'&&d.column.index>0)d.cell.styles.halign='right'}});
+  let yy=doc.lastAutoTable.finalY+9;doc.setFontSize(11);doc.setTextColor(15,39,66);doc.text('Gender & category summary',12,yy);
+  doc.autoTable({startY:yy+3,showFoot:'lastPage',margin:{left:10,right:10,bottom:14},head:[['Gender','Category','Products','Sold','Return','Net qty','Amount','Share']],body:sb,
+   foot:[['Total','',n(L.length),n(R.T.sq),n(R.T.rq),n(R.T.nq),n(Math.round(R.T.amt)),'100%']],styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,39,66]},footStyles:{fillColor:[233,239,247],textColor:20},
+   columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right',fontStyle:'bold'},6:{halign:'right'},7:{halign:'right'}},
+   didParseCell:d=>{if(d.section==='body'&&sk[d.row.index]==='d'){d.cell.styles.fillColor=[233,239,247];d.cell.styles.fontStyle='bold';d.cell.styles.textColor=[15,39,66]}},
+   didDrawPage:()=>{doc.setFontSize(8);doc.setTextColor(140);doc.text('Developed by Rangpur Team',10,doc.internal.pageSize.height-6);doc.text('Page '+doc.internal.getNumberOfPages(),doc.internal.pageSize.width-24,doc.internal.pageSize.height-6)}});
+  doc.addPage();doc.setFontSize(11);doc.setTextColor(15,39,66);doc.text('Picture-wise details',12,14);
+  const BL=R.lines,bim=BL.map(l=>l.t==='p'?im[l.i]:null);
+  doc.autoTable({startY:18,showFoot:'lastPage',showHead:'everyPage',rowPageBreak:'avoid',margin:{left:10,right:10,bottom:14},head:[['SL','Picture','Style code / colour','Category','MRP','Sold','Return','Net','Amount']],
+   body:BL.map(l=>{if(l.t==='d')return [{content:l.x.dv+'  ·  '+l.x.cats+' categories · '+n(l.x.n)+' products',colSpan:5},n(l.x.sq),l.x.rq?n(l.x.rq):'',n(l.x.nq),n(Math.round(l.x.amt))];
+    if(l.t==='c')return ['',{content:l.x.g+'  ·  '+n(l.x.n)+' products',colSpan:4},n(l.x.sq),l.x.rq?n(l.x.rq):'',n(l.x.nq),n(Math.round(l.x.amt))];
+    const a=l.a;return [l.i+1,'',a.s+'\n'+a.c,a.g,a.mrp?n(a.mrp):'',n(a.sq),a.rq?n(a.rq):'',n(a.nq),n(Math.round(a.amt))]}),
+   didParseCell:d=>{if(d.section!=='body')return;const t=BL[d.row.index].t;if(t==='d'){d.cell.styles.fillColor=[233,239,247];d.cell.styles.fontStyle='bold';d.cell.styles.textColor=[15,39,66];d.cell.styles.minCellHeight=7}else if(t==='c'){d.cell.styles.fillColor=[251,246,230];d.cell.styles.fontStyle='bold';d.cell.styles.minCellHeight=6}else{d.cell.styles.minCellHeight=32;if(BL[d.row.index].i%2)d.cell.styles.fillColor=[238,243,250]}},
+   foot:[['','','Total','','',n(R.T.sq),n(R.T.rq),n(R.T.nq),n(Math.round(R.T.amt))]],
+   styles:{fontSize:8,valign:'middle',cellPadding:1.5},headStyles:{fillColor:[15,39,66]},footStyles:{fillColor:[233,239,247],textColor:20},
+   columnStyles:{0:{cellWidth:9},1:{cellWidth:29},2:{cellWidth:44},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right',fontStyle:'bold'},8:{halign:'right'}},
+   didDrawCell:d=>{if(d.section==='body'&&d.column.index===1&&bim[d.row.index]&&d.cell.colSpan===1){try{doc.addImage(bim[d.row.index],'JPEG',d.cell.x+1,d.cell.y+1,27,30.1)}catch(e){}}},
+   didDrawPage:()=>{doc.setFontSize(8);doc.setTextColor(140);doc.text('Developed by Rangpur Team',10,doc.internal.pageSize.height-6);doc.text('Page '+doc.internal.getNumberOfPages(),doc.internal.pageSize.width-24,doc.internal.pageSize.height-6)}});
+  if(forPrint)doc.autoPrint();await dl(doc.output('blob'),forPrint?fname('pdf').replace('.pdf',' (print).pdf'):fname('pdf'));m.textContent=forPrint?'✓ Print file saved — open it and it will print.':'✓ PDF downloaded.'}
+ catch(x){console.error(x);m.className='hint err';m.textContent=(forPrint?'Print':'PDF')+' failed: '+(x.message||x)}b.disabled=false}
+$('rpdf').addEventListener('click',()=>makePdf($('rpdf'),false));
+$('rprt').addEventListener('click',async()=>{if(!RPT)return;if(window.top!==window){makePdf($('rprt'),true);return}if(RPT.L.length>RSHOW){RSHOW=1e9;renderRpt()}
+ const imgs=[...$('rtb').querySelectorAll('img')];$('rxmsg').textContent='Preparing pictures…';
+ await Promise.all(imgs.map(async e=>{if(!e.dataset.hi){const a=RPT.L[+e.dataset.i];if(a&&a.p){const u=await pimg(a.p,true).catch(()=>'');if(u){e.dataset.hi=1;e.src=u;try{await e.decode()}catch(x){}}}}}));
+ $('rxmsg').textContent='';window.print()});
+// ---------- stock report ----------
+let DB=null,MAP=null,STY=null;
+function buildIndex(aoa){
+ let h=-1;for(let i=0;i<Math.min(30,aoa.length);i++){if((aoa[i]||[]).some(v=>up(v)==='BARCODE')){h=i;break}}
+ if(h<0)throw new Error('BARCODE column not found — upload the correct stock report');
+ const H=aoa[h].map(up),ix=(...n)=>{for(const x of n){const i=H.indexOf(x);if(i>=0)return i}return -1};
+ const c={bc:ix('BARCODE'),mc:ix('MASTER CATEGORY'),lab:ix('LABEL'),gen:ix('GENDER'),cat:ix('CATEGORY'),st:ix('STYLE CODE','STYLE_CODE','STYLE'),se:ix('A02','SEASON'),col:ix('COLOUR','COLOR'),sz:ix('SIZE','SIZE NAME','SIZE_NAME','SIZE CODE','SZ'),bal:ix('BALANCE','BALANCE QTY','STOCK QTY'),mrp:ix('MRP')};
+ if(c.bc<0||c.st<0)throw new Error('Required column missing (barcode / style code)');
+ let outlet='';for(let i=0;i<h;i++){for(const v of(aoa[i]||[])){const s=up(v);if(s&&!/LIMITED|STOCK REPORT|SAILOR/.test(s)&&s.length<30){outlet=s;break}}if(outlet)break}
+ const recs=[];
+ for(let i=h+1;i<aoa.length;i++){const r=aoa[i];if(!r)continue;const bc=up(r[c.bc]),st=up(r[c.st]);if(!bc||!st)continue;
+  recs.push([bc,st,up(r[c.col]),up(r[c.sz]),up(r[c.gen]),up(r[c.cat])||up(r[c.mc]),up(r[c.lab]),up(r[c.se]),+r[c.bal]||0,+r[c.mrp]||0,up(r[c.mc])])}
+ return{outlet,recs};
+}
+function useDB(I){DB=I;MAP=new Map();STY=new Map();I.recs.forEach((r,i)=>{MAP.set(r[0],i);let a=STY.get(r[1]);if(!a)STY.set(r[1],a=[]);a.push(i)});
+ $('upbox').hidden=true;$('ldbox').hidden=false;$('upc').classList.add('done');$('okt').textContent='✓ '+(I.outlet||'Outlet');}
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('photosearch',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function save(v){try{const d=await idb();const t=d.transaction('k','readwrite');v==null?t.objectStore('k').delete('db'):t.objectStore('k').put(v,'db')}catch(e){}}
+async function loadSaved(){try{const d=await idb();return await new Promise(ok=>{const t=d.transaction('k').objectStore('k').get('db');t.onsuccess=()=>ok(t.result||null);t.onerror=()=>ok(null)})}catch(e){return null}}
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('upmsg');m.classList.remove('err');const pr=$('uprog');
+ try{if(typeof XLSX==='undefined')throw new Error('Excel reader did not load — check internet');pr.hidden=false;pr.firstElementChild.style.width='20%';m.textContent='Reading '+f.name+'…';await new Promise(r=>setTimeout(r,30));
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array',dense:true,cellStyles:false});pr.firstElementChild.style.width='70%';await new Promise(r=>setTimeout(r,30));
+  let I=null,err=null;for(const n of wb.SheetNames){try{I=buildIndex(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));if(I.recs.length)break}catch(x){err=x}}
+  if(!I||!I.recs.length)throw err||new Error('No products found');
+  useDB(I);save(I);m.textContent='';pr.hidden=true;
+ }catch(x){pr.hidden=true;m.textContent='Could not read file: '+(x.message||x);m.classList.add('err')}});
+$('chg').addEventListener('click',()=>$('file').click());
+$('rmv').addEventListener('click',()=>{DB=MAP=STY=null;save(null);$('upbox').hidden=false;$('ldbox').hidden=true;$('upc').classList.remove('done')});
+function stockOf(p){if(!DB)return[];return(STY.get(p.s)||[]).map(i=>DB.recs[i]).filter(r=>ncol(r[2])===ncol(p.c))}
+function STOCK(p){if(!DB){const t=p&&p.ci!=null?CAT.items[p.ci]:null;return t&&t[5]!=null?`<span style="color:var(--ink);font-weight:600">Noakhali stock: ${bn(t[5])} pcs</span>`:''}const a=stockOf(p);if(!a.length)return'<span>Not in this outlet</span>';const n=a.reduce((s,r)=>s+Math.max(0,r[8]),0);const mrp=a.find(r=>r[9])?.[9];return `<span style="color:var(--ink);font-weight:600">${mrp?tk(mrp)+' · ':''}${bn(n)} pcs</span>`}
+function findBarcode(code){code=bdig(code).trim().toUpperCase().replace(/\s+/g,'');if(/^\d{6}$/.test(code))code='A'+code;if(!DB||!code)return null;if(MAP.has(code))return MAP.get(code);if(/^\d+$/.test(code)&&MAP.has('A'+code))return MAP.get('A'+code);return null}
+
+// ---------- detail ----------
+const SO=['XXS','XS','S','M','L','XL','XXL','XXXL','3XL','4XL','5XL'];const so=s=>{const i=SO.indexOf(s);if(i>=0)return 1000+i;const n=parseFloat(s);return isFinite(n)?n:2000};
+async function detail(p,rec){
+ const recs=DB?(STY.get(p.s)||[]).map(i=>DB.recs[i]):[];const nc=ncol(p.c);
+ const same=recs.filter(r=>ncol(r[2])===nc).sort((a,b)=>so(a[3])-so(b[3])||a[3].localeCompare(b[3]));
+ const r0=rec||same[0]||recs[0];const mrp=(same.find(r=>r[9])||recs.find(r=>r[9])||[])[9]||p.sh.find(d=>d.mrp)?.mrp;
+ const inS=same.filter(r=>r[8]>0);
+ const oc=new Map();for(const r of recs){if(ncol(r[2])===nc||r[8]<=0)continue;const o=oc.get(r[2])||{n:0,s:[]};o.n+=r[8];o.s.push(r[3]);oc.set(r[2],o)}
+ const others=(BYSTYLE.get(p.s)||[]).filter(k=>k!==p.k);
+ const shp=p.sh.flatMap(d=>d.p.map(x=>x.a)),tags=p.sh.map(d=>d.t).filter(Boolean);
+ const bcs=[...new Set(p.sh.map(d=>d.bc).filter(Boolean))];
+ $('det').innerHTML=`<div class="dh"><img id="dimg" title="Tap to enlarge" alt="${esc(p.s+' '+p.c)}"><div class="dt"><h2 style="margin:0">${esc(p.g||r0?.[5]||'')}</h2>
+ ${mrp?`<p class="mrp">MRP ${tk(mrp)}</p>`:''}
+ <dl><dt>Style</dt><dd>${esc(p.s)}<button type="button" class="cp" title="Copy style code" data-cp="${esc(p.s)}">⧉ Copy</button></dd><dt>Colour</dt><dd>${esc(p.c)}</dd>${!DB&&p.ci!=null&&CAT.items[p.ci][5]!=null?`<dt>Stock</dt><dd><b>${bn(CAT.items[p.ci][5])} pcs</b> <small class="hint">(Noakhali, ${esc(CAT.asof||"")})</small></dd>`:""}${rec?`<dt>Barcode</dt><dd>${esc(rec[0])} (size ${esc(rec[3])})</dd>`:bcs.length?`<dt>Barcode</dt><dd>${esc(bcs.join(', '))}</dd>`:''}${r0?`<dt>Season</dt><dd>${esc(r0[7])}</dd><dt>Label</dt><dd>${esc(r0[6])}</dd>`:''}</dl></div></div>
+ ${shp.length||tags.length?`<h3>Outlet photos</h3><div class="gal">${[...shp,...tags].map(a=>`<img alt="" src="${esc(blobUrl(a))}">`).join('')}</div>`:''}
+ ${DB?(same.length?`<h3>Sizes in this colour at outlet — ${inS.length?bn(inS.reduce((s,r)=>s+r[8],0))+' pcs':'none in stock'}</h3><div class="sz">${same.map(r=>`<span class="${r[8]>0?'on':'off'}" title="${esc(r[0])}">${esc(r[3]||'—')}${r[8]>0?' · '+bn(r[8]):''}</span>`).join('')}</div>`:`<p class="note">This style-colour is not in the uploaded stock report.</p>`)
+   +(oc.size?`<h3>Other colours in stock</h3><div class="sz">${[...oc].map(([c,o])=>`<span class="on">${esc(c)} · ${esc(o.s.join(', '))}</span>`).join('')}</div>`:'')
+  :`<p class="note">Upload the outlet stock report below to see MRP, barcode, sizes and stock.</p>`}
+ ${others.length?`<h3>Other colours of this style</h3><div class="grid" id="ocg">${others.map(k=>`<button type="button" class="it" data-k="${esc(k)}"><img class="im" alt=""><span class="tx"><b>${esc(PR.get(k).c)}</b>${STOCK(PR.get(k))}</span></button>`).join('')}</div>`:''}`;
+ $('det').hidden=false;
+ pimg(p).then(u=>{const d=$('dimg');if(d){if(u)setImg(d,p);else d.remove()}});
+ $('det').querySelectorAll('.it').forEach(b=>setImg(b.querySelector('img'),PR.get(b.dataset.k)));
+ $('det').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('det').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)detailKey(b.dataset.k)});
+function detailKey(k){const p=PR.get(k);if(p)detail(p,null)}
+function detailRec(ri){const r=DB.recs[ri];const p=PR.get(KEY(r[1],r[2]))||{k:KEY(r[1],r[2]),s:r[1],c:r[2],g:r[5],ci:null,sh:[]};detail(p,r)}
+
+$('det').addEventListener('click',e=>{const im=e.target.closest('#dimg');if(!im||!im.src)return;const o=document.createElement('div');o.className='zov';o.innerHTML='<b aria-hidden="true">×</b><img alt="">';o.querySelector('img').src=im.src;o.addEventListener('click',()=>o.remove());document.body.appendChild(o)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.zov')?.remove()});
+// ---------- barcode print ----------
+const JSB='https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js';
+let BL=[];
+const bFab=st=>{try{return localStorage.getItem('bfab:'+st)||''}catch(e){return ''}};
+function bAdd(ri,n){const r=DB.recs[ri];const e=BL.find(x=>x.ri===ri);if(e){e.n+=n;BL.splice(BL.indexOf(e),1);BL.push(e)}else BL.push({ri,n,x:bFab(r[1])});bDraw()}
+const bSzOk=v=>v&&!/^(N\/?A|0|-|NONE|NULL)$/i.test(v)?v:'';
+$('bf').addEventListener('submit',e=>{e.preventDefault();const m=$('bmsg');m.className='hint';
+ if(!DB){m.className='hint err';m.textContent='Upload the outlet stock report first (below).';return}
+ const q=bdig($('bq').value).trim().toUpperCase().replace(/\s+/g,' ');if(!q)return;const n=Math.max(1,Math.min(999,parseInt($('bqn').value)||1));
+ const ri=findBarcode(q.replace(/\s/g,''));
+ if(ri!=null){bAdd(ri,n);const r=DB.recs[ri];m.textContent='✓ Added '+r[0]+' · '+r[1]+' · '+r[2]+' · '+r[3];$('bq').value='';$('bqn').value=1;$('bq').focus();return}
+ const st=STY.get(q);if(st&&st.length){for(const i of st)bAdd(i,n);m.textContent='✓ Added '+st.length+' barcodes of style '+q+' (all colours and sizes). Remove the ones you do not need.';$('bq').value='';return}
+ m.className='hint err';m.textContent='“'+q+'” is not in the uploaded stock report.'});
+function bDraw(){const has=BL.length>0;$('bhist').hidden=!has;$('bopt').hidden=!has;$('bsum').textContent=BL.length+(BL.length===1?' item':' items')+' · '+bn(BL.reduce((s,b)=>s+b.n,0))+' labels';$('bbtns').hidden=!has;$('bpv').hidden=!has;
+ $('btb').innerHTML=BL.map((b,k)=>{const r=DB.recs[b.ri];return `<tr class="pp${k%2?' pz':''}"><td><b>${k+1}</b></td><td class="bp"><b>${esc(r[1])}</b>${esc(r[2])} · <b style="display:inline">${esc(r[3])}</b><small>${esc(r[0])}</small></td><td class="n">${r[9]?bn(r[9]):''}</td><td class="n">${bn(r[8])}</td><td><input class="bfx" data-f="${k}" value="${esc(b.x||'')}" placeholder="${esc($('bext').value||'e.g. 80% COTTON')}" aria-label="Fabric / extra line"></td><td class="n"><input type="number" min="0" max="999" value="${b.n}" data-k="${k}" aria-label="Labels"></td><td><button type="button" class="x" data-x="${k}" aria-label="Remove">×</button></td></tr>`}).join('');
+ $('btot').textContent=bn(BL.reduce((s,b)=>s+b.n,0));if(has)bPrev()}
+$('btb').addEventListener('input',e=>{const t=e.target;if(t.dataset.f!=null){const b=BL[+t.dataset.f];b.x=t.value.trim().toUpperCase();try{localStorage.setItem('bfab:'+DB.recs[b.ri][1],b.x)}catch(x){}clearTimeout(bDraw._t);bDraw._t=setTimeout(()=>bPrev(+t.dataset.f),300);return}if(t.dataset.k==null)return;BL[+t.dataset.k].n=Math.max(0,Math.min(999,parseInt(t.value)||0));$('btot').textContent=bn(BL.reduce((s,b)=>s+b.n,0));$('bsum').textContent=BL.length+(BL.length===1?' item':' items')+' · '+bn(BL.reduce((s,b)=>s+b.n,0))+' labels'});
+$('btb').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){BL.splice(+x.dataset.x,1);bDraw()}});
+$('bclr').addEventListener('click',()=>{BL=[];bDraw();$('bmsg').textContent=''});
+$('bstk').addEventListener('click',()=>{for(const b of BL)b.n=Math.max(0,DB.recs[b.ri][8]);bDraw()});
+for(const id of['bsz','bcat','bbrd','bext'])$(id).addEventListener('change',()=>{if(BL.length)bPrev()});
+const bSize=()=>$('bsz').value.split('x').map(Number);
+let BLOGO=null;function bLogo(){return BLOGO||(BLOGO=new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+ let x0=c.width,y0=c.height,x1=0,y1=0;for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=0;if(p[i+3]>40){const q=i/4,X=q%c.width,Y=(q/c.width)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}x.putImageData(d,0,0);if(x1<=x0){ok(c);return}const t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;t.getContext('2d').drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);ok(t)};im.onerror=()=>ok(null);im.src=document.querySelector('header .logo').src}))}
+async function bLabel(r,W,H,xt){await libjs(JSB);const K=12,c=document.createElement('canvas');c.width=Math.round(W*K);c.height=Math.round(H*K);const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';x.textBaseline='alphabetic';x.imageSmoothingEnabled=true;
+ const CW=c.width,CH=c.height,font=(px,b)=>{x.font=(b?'700 ':'400 ')+Math.max(6,Math.round(px))+'px Arial, Helvetica, "Liberation Sans", sans-serif'};
+ // text centred on y (cap-height centred), shrunk to fit maxw
+ const put=(t,px,b,y,maxw,al='center',xx=CW/2)=>{if(!t)return;let z=px;font(z,b);while(x.measureText(t).width>maxw&&z>6){z-=.5;font(z,b)}x.textAlign=al;x.fillText(t,xx,y+z*.36)};
+ const logo=await bLogo();
+ const bc=document.createElement('canvas');JsBarcode(bc,r[0],{format:'CODE128',displayValue:false,margin:0,width:4,height:120});
+ const price='BDT:'+(r[9]?Number(r[9]).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—')+'+VAT';
+ const xtra=(xt!=null&&xt!==''?xt:($('bext').value||'')).trim().toUpperCase(),cat=$('bcat').checked?r[5]:'',sz=bSzOk(r[3]);
+ const mw=CW*.9;
+ if(H>=W*1.15){// shop tag: positions measured from the person's sample tag (fractions of height / width)
+  const Y=f=>CH*f;
+  if(logo){let lw=CW*.52,lh=lw*logo.height/logo.width;if(lh>CH*.125){lh=CH*.125;lw=lh*logo.width/logo.height}x.drawImage(logo,(CW-lw)/2,Y(.115)-lh/2,lw,lh)}
+  put(cat,CW*.064,0,Y(.218),mw);
+  const rows=[[r[1],CW*.058],[r[2],CW*.058],[sz,CW*.064],[xtra,CW*.054]].filter(v=>v[0]);
+  const ys=rows.length>=4?[.359,.457,.535,.600]:rows.length===3?[.37,.47,.57]:rows.length===2?[.40,.52]:[.47];
+  rows.forEach(([t,px],k)=>put(t,px,1,Y(ys[k]),mw));
+  const bw=CW*.68,bt=Y(.667),bh=Y(.147);x.imageSmoothingEnabled=false;x.drawImage(bc,(CW-bw)/2,bt,bw,bh);x.imageSmoothingEnabled=true;
+  put(r[0],CW*.068,0,Y(.851),mw);
+  put(price,CW*.08,1,Y(.93),mw)}
+ else{// small sticker (wider than tall)
+  const pd=CW*.05,Y=f=>CH*f;
+  if(logo){const lh=CH*.13;x.drawImage(logo,pd,Y(.04),lh*logo.width/logo.height,lh)}
+  if(sz)put(sz,CH*.13,1,Y(.105),CW/3,'right',CW-pd);
+  put(r[1],CH*.10,1,Y(.25),mw);
+  put([r[2],cat,xtra].filter(Boolean).join(' · '),CH*.084,0,Y(.355),mw);
+  const bh=CH*.30;x.imageSmoothingEnabled=false;x.drawImage(bc,CW*.06,Y(.415),CW*.88,bh);x.imageSmoothingEnabled=true;
+  put(r[0],CH*.09,0,Y(.79),mw);put(price,CH*.11,1,Y(.91),mw)}
+ if($('bbrd').checked){x.strokeStyle='#000';x.lineWidth=2;x.strokeRect(1,1,c.width-2,c.height-2)}
+ return c}
+async function bPrev(k){try{const [W,H]=bSize();if(k==null||!BL[k])k=BL.length-1;const b=BL[k];const c=await bLabel(DB.recs[b.ri],W,H,b.x);const v=$('bcv');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0);v.style.width=Math.min(W*(H>W?7:7),H>W?280:340)+'px';$('bpvt').textContent='Preview — '+DB.recs[b.ri][0]+(BL.length>1?' (last added)':'')}catch(e){$('bxmsg').className='hint err';$('bxmsg').textContent=e.message||String(e)}}
+async function bMake(forPrint){const m=$('bxmsg');m.className='hint';const items=BL.filter(b=>b.n>0);const tot=items.reduce((s,b)=>s+b.n,0);if(!tot){m.className='hint err';m.textContent='Set at least 1 label.';return}
+ for(const id of['bpdf','bprn'])$(id).disabled=true;
+ try{m.textContent='Loading PDF maker…';await libjs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');await libjs(JSB);
+  const [W,H]=bSize(),a4=$('bmode').value==='a4';const imgs=new Map();
+  for(const b of items){m.textContent='Making labels '+imgs.size+' / '+items.length+'…';imgs.set(b.ri,(await bLabel(DB.recs[b.ri],W,H,b.x)).toDataURL('image/png'))}
+  let doc;
+  if(!a4){doc=new jspdf.jsPDF({unit:'mm',format:[W,H],orientation:W>H?'landscape':'portrait'});let first=true;
+   for(const b of items)for(let k=0;k<b.n;k++){if(!first)doc.addPage([W,H],W>H?'landscape':'portrait');first=false;doc.addImage(imgs.get(b.ri),'PNG',0,0,W,H)}}
+  else{doc=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});const M=8,G=2,cols=Math.max(1,Math.floor((210-2*M+G)/(W+G))),rows=Math.max(1,Math.floor((297-2*M+G)/(H+G)));let n=0;
+   for(const b of items)for(let k=0;k<b.n;k++){const pos=n%(cols*rows);if(n&&pos===0)doc.addPage();doc.addImage(imgs.get(b.ri),'PNG',M+(pos%cols)*(W+G),M+Math.floor(pos/cols)*(H+G),W,H);n++}}
+  if(forPrint)doc.autoPrint();
+  const nm=('Barcode labels'+(DB.outlet?' '+DB.outlet:'')+' '+new Date().toISOString().slice(0,10)).replace(/[^\w\- ]+/g,'')+(forPrint?' (print)':'')+'.pdf';
+  await dl(doc.output('blob'),nm);m.textContent=(forPrint?'✓ Print file saved — open it and it will print. ':'✓ PDF downloaded. ')+bn(tot)+' labels, '+W+' × '+H+' mm'+(a4?' on A4 sheets':'')+'.'}
+ catch(e){console.error(e);m.className='hint err';m.textContent=e.message||String(e)}
+ for(const id of['bpdf','bprn'])$(id).disabled=false}
+$('bpdf').addEventListener('click',()=>bMake(false));$('bprn').addEventListener('click',()=>bMake(true));
+// ---------- text search ----------
+$('sf').addEventListener('submit',e=>{e.preventDefault();const q=bdig($('q').value).trim().toUpperCase().replace(/\s+/g,' ');if(!q)return;
+ const ri=findBarcode(q);if(ri!=null){$('rc').hidden=true;detailRec(ri);return}
+ const ks=[];for(const p of PR.values())if(p.s.includes(q)||(p.s+' '+p.c).includes(q)||p.sh.some(d=>d.bc===q))ks.push(p.k);
+ if(DB&&!ks.length&&STY.has(q)){const r=DB.recs[STY.get(q)[0]];detailRec(STY.get(q)[0]);return}
+ if(ks.length===1){$('rc').hidden=true;detailKey(ks[0]);return}
+ if(ks.length){$('det').hidden=true;showGrid(ks.slice(0,60),null,ks.length+' found','Tap a product to see details.');$('rc').scrollIntoView({behavior:'smooth'});return}
+ $('det').hidden=false;$('det').innerHTML=`<p class="err" style="margin:0">“${esc(q)}” not found${DB?'':' — upload the stock report to search barcodes'}.</p>`;
+});
+
+loadSaved().then(I=>{if(I&&I.recs)useDB(I)});
+init();initDB();chkSave();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+(async()=>{try{const d=await window.claude?.use?.('desktop');if(!d||d.fs||!d.install)return;const st=await d.install.state();const b=document.getElementById('dinst');
+ if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await d.install.request();const s2=await d.install.state();if(s2==='installed'){b.textContent='🖥 Open desktop app';b.onclick=()=>d.install.open?.()}}catch(e){}}}
+ else if(st==='installed'&&d.install.open){b.hidden=false;b.textContent='🖥 Open desktop app';b.onclick=()=>d.install.open()}}catch(e){}})();
+</script>
+</body></html>
